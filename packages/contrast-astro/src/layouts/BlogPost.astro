@@ -1,23 +1,19 @@
 ---
-import Base from "../layouts/Base.astro";
+import { Image } from "astro:assets";
+import Base from "./Base.astro";
+import PostDate from "../components/PostDate.astro";
 import Heading from "../components/Heading.astro";
-import site from "../site.js";
-import { posts } from "../lib/posts.js";
-
-export async function getStaticPaths() {
-  const entries = await posts();
-  return entries.map((post, index) => ({
-    params: { slug: post.id },
-    props: { post, previous: entries[index + 1], next: entries[index - 1] },
-  }));
-}
+import site from "virtual:contrast/site";
 const { post, previous, next } = Astro.props;
 const { disqusShortname, issoUrl } = site.comments;
 ---
-<Base {...post} math={post.html.includes('class="katex')}>
+<Base {...post} math={post.hasMath}>
+  <Fragment slot="head" set:html={Astro.props.head}/>
   <article>
+    {post.heroImage && <Image src={post.heroImage} alt="" />}
     <Heading {...post}/>
-    <Fragment set:html={post.html}/>
+    {post.updatedDate && <p>Updated <PostDate date={post.updatedDate}/></p>}
+    <slot/>
     {(disqusShortname || issoUrl) && <>
       <hr/>
       {issoUrl && <><div id="isso-thread"></div><script is:inline defer data-isso={issoUrl} src={issoUrl.replace(/\/$/, "") + "/js/embed.min.js"}></script></>}

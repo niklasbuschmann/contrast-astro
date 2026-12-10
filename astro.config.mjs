@@ -1,22 +1,16 @@
 import { defineConfig } from "astro/config";
-import { unified } from "@astrojs/markdown-remark";
-import remarkMath from "remark-math";
-import rehypeKatex from "rehype-katex";
+import mdx from "@astrojs/mdx";
+import sitemap from "@astrojs/sitemap";
+import contrast from "contrast-astro";
+import site from "./src/consts.ts";
 
 const base = (process.env.BASE_PATH || "/").replace(/\/$/, "");
 export default defineConfig({
   site: process.env.SITE_URL || "http://localhost:4321",
   base: base || "/",
-  redirects: { "/welcome-to-jekyll": base + "/welcome-to-astro/" },
-  markdown: {
-    processor: unified({ remarkPlugins: [remarkMath], rehypePlugins: [rehypeKatex] }),
-    shikiConfig: {
-      theme: "github-dark",
-      transformers: [{
-        pre(node) {
-          if (this.options.meta?.__raw?.split(/\s+/).includes("linenos")) node.properties["data-line-numbers"] = "";
-        },
-      }],
-    },
+  integrations: [contrast(site), mdx(), sitemap()],
+  redirects: {
+    "/archive": base + "/blog/",
+    "/welcome-to-jekyll": base + "/blog/welcome-to-astro/",
   },
 });

@@ -18,8 +18,9 @@ body {
       border-radius: 6px 6px 0 0;
     }
 
-    & > :last-child {
-      border-radius: 0 0 6px 6px;
+    & > :nth-last-child(1 of header, main, article, footer) {
+      border-bottom-left-radius: 6px;
+      border-bottom-right-radius: 6px;
     }
   }
 }

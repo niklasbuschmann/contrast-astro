@@ -1,70 +1,61 @@
 # Contrast for Astro
 
-A Markdown blog starter with three layouts, full-text search, an Atom feed, and build-time KaTeX and syntax highlighting. Adapted from the [original Contrast theme](https://github.com/niklasbuschmann/contrast).
+A Markdown and MDX blog with the Contrast design and the [official Astro blog](https://github.com/withastro/astro/tree/main/examples/blog) project structure. The root is a working blog. The reusable npm theme lives in `packages/contrast-astro/`.
 
-## Start a blog
+## Run the blog
 
-From the project directory, use Node.js 24 LTS and run
+With Node.js 24 LTS, run `npm ci` and `npm run dev` from the root. Use `npm run build` for a production build and `npm run preview` to serve it locally.
 
-```sh
-npm ci
-npm run dev
-```
+## Write a post
 
-Open the local address printed by Astro. Run `npm test` to build the production site and check its menu icons, search links and feed. Run `npm run preview` to serve that build locally.
-
-## Make it yours
-
-Edit `src/site.js` for the title, author, language, date format, navigation, and footer. Choose `frame` (default), `index`, or `minimal` for the stylesheet. A menu item takes a title, a URL, and an optional Font Awesome icon ID. A configured footer replaces the previous/next post navigation. Set `comments.disqusShortname` or `comments.issoUrl` to enable comments.
-
-Add Markdown files under `src/posts/`. For example, `src/posts/first-post.md` appears at `/first-post/`.
+Create `src/content/blog/first-post.md`. It will appear at `/blog/first-post/`.
 
 ```markdown
 ---
-title: My first post
-date: 2026-12-10
-tags: [math]
+title: A symmetric random walk
+description: The variance after independent steps.
+pubDate: 2026-12-10
+tags: [probability]
 ---
 
-This paragraph appears on the homepage.
+Take a step left or right with equal probability.
 
 <!--more-->
 
-The rest of the article starts here. An inline equation is $E=mc^2$.
+After $n$ independent steps from the origin,
+
+$$
+\langle S_n^2\rangle = n.
+$$
 ```
 
-The homepage uses everything before `<!--more-->`, or the first block when the marker is absent. Optional front matter includes `description`, `hero`, `author`, `categories`, and `draft: true`. Put site assets in `public/assets/`, or reference images alongside the Markdown file. See `src/pages/about.md` for a standalone page.
+The `blog` collection is defined in `src/content.config.ts`. Supported front matter includes `updatedDate`, a local `heroImage`, `tags`, `categories`, `author`, and `draft: true`. Put `<!--more-->` in Markdown to end the homepage excerpt, or use the default first block. MDX also supports Astro components. The blog builds KaTeX and syntax highlighting into its HTML. Add `linenos` to a fenced code block for line numbers.
 
-For display math, put `$$` on separate lines around the formula. Standalone pages using the Page layout can enable KaTeX styles with `math: true`. Posts and homepage excerpts detect formulas automatically. For highlighted code, use a fenced block with a language name. Add `linenos` after the language for line numbers.
+Edit `src/consts.ts` for the title, author, description and stylesheet (`frame`, `index`, or `minimal`). Navigation, footer, language, date format, Disqus and Isso settings can also be supplied there. See the theme’s `src/defaults.js` for the options. Use `src/layouts/BlogPost.astro` for site-specific post markup. Keep your own files in `public/` or alongside your posts.
 
-## Deploy the site
+## Pages and feeds
 
-**GitHub Pages.** Push the source to your repository and select **GitHub Actions** in **Settings → Pages**. Run the workflow manually or push to `main` or `master`. It builds with the repository’s Pages address, including any project subpath, and deploys the checked output. Pull requests run the build checks at a test subpath.
+The homepage shows excerpts, `/blog/` lists the posts, and `src/pages/blog/[...slug].astro` renders individual entries through the post layout. The starter publishes `/rss.xml`, the existing Atom feed at `/feed.xml`, the search index at `/search.json`, and the sitemap at `/sitemap-index.xml`.
 
-**Other static hosts.** Set `SITE_URL` to your public origin. Set `BASE_PATH` when serving the blog below the domain root. Build and upload the contents of `dist/`.
+For an existing Contrast site, move the contents of `src/posts/` to `src/content/blog/` and move your site settings from `src/site.js` to `src/consts.ts`. Existing `date` fields are accepted as `pubDate`. The built site supplies redirects for previous root-level post URLs and the archive. Static site pages take precedence when a name is reserved.
+
+## Use a separately versioned theme
+
+For a personal site, use the standalone blog download or keep the root app and remove the `packages/` workspace. The app depends on `contrast-astro`; routes and posts stay in the blog. Before the theme is on npm, install the supplied package tarball. Once the package is published, switch to the registry and commit the updated lockfile.
 
 ```sh
-SITE_URL=https://example.com BASE_PATH=/blog npm run build
+npm install contrast-astro@^2
+npm run build
 ```
 
-## Distribute the starter
+Future compatible releases can be installed with `npm update contrast-astro`. The full source repository uses an npm workspace so a fresh clone also builds before the first publication. To release the theme from the source repository, run `npm run build`, then `npm publish --dry-run --workspace contrast-astro`. When ready, publish with `npm publish --access public --workspace contrast-astro`.
 
-A public GitHub repository can be used directly with Astro’s starter command. Substitute the repository you published.
+## Upgrade a 2.0 blog
 
-```sh
-npm create astro@latest -- --template OWNER/REPOSITORY
-```
+Update the theme and replace `src/pages/blog/[...slug].astro` with the route in this starter (or apply the small route patch). The route passes `post.head` to the layout and places `post.html` in its content slot. A custom post layout can continue to wrap that slot. Each production build renders each published post body once and reuses it for the article, excerpts, search and feeds. Development requests read fresh content.
 
-For an npm release, check the package name, repository URL and version in `package.json`, then run
+## Deploy
 
-```sh
-npm ci
-npm test
-npm publish --dry-run
-```
+For GitHub Pages, select **GitHub Actions** in **Settings → Pages**, then push to `main` or `master`, or trigger the workflow manually. On another host, set `SITE_URL` to the origin and optionally `BASE_PATH` to a project path. Publish the contents of `dist/`.
 
-Run `npm publish --access public` from your authenticated npm account to release. The package contains the starter source and its lockfile. To use a downloaded package tarball, extract it, enter the `package/` directory, and run `npm ci` and `npm run dev`.
-
-## Credits
-
-Contrast uses the Unlicense. The PT Sans, Font Awesome, and KaTeX notices are included under `public/assets/`. The demo posts reference the original external photos, YouTube video and GitHub Gist.
+Contrast uses the Unlicense. Font, icon and KaTeX notices are included in the theme package.

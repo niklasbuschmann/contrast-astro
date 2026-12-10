@@ -1,5 +1,5 @@
 ---
-import site from "../site.js";
+import site from "virtual:contrast/site";
 
 const date = new Date(Astro.props.date);
 const text = date.toLocaleDateString(site.lang, { ...site.dateFormat, timeZone: "UTC" });

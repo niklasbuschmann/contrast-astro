@@ -1,12 +1,12 @@
 export default {
   title: "Contrast",
-  author: "Niklas Buschmann",
+  author: "",
   description: "A minimal blog theme for Astro.",
   lang: "en",
   style: "frame", // frame, index, or minimal
   dateFormat: { month: "long", day: "2-digit", year: "numeric" },
   navigation: [
-    { title: "Archive", url: "/archive/" },
+    { title: "Archive", url: "/blog/" },
     { title: "About", url: "/about/" },
   ],
   external: [

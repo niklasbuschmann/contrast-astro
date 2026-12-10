@@ -1,6 +1,6 @@
 ---
 title:  "Advanced examples"
-date: 2017-01-01
+pubDate: 2017-01-01
 categories: [media]
 description: "Showcase of images, embeds, KaTeX and syntax highlighting."
 ---

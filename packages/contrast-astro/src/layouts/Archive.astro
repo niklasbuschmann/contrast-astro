@@ -1,5 +1,6 @@
 ---
-import Base from "../layouts/Base.astro";
+import archiveImage from "../../assets/library.svg?url";
+import Base from "./Base.astro";
 import Heading from "../components/Heading.astro";
 import { posts } from "../lib/posts.js";
 import PostDate from "../components/PostDate.astro";
@@ -7,7 +8,7 @@ const entries = await posts();
 ---
 <Base title="Archive">
   <main>
-    <Heading title="Archive" description="A complete list of all blog articles." hero="/assets/library.svg"/>
+    <Heading title="Archive" description="A complete list of all blog articles." hero={archiveImage}/>
     <nav class="archive">{entries.map((post, index) => <>
       {index > 0 && <hr/>}
       <article>

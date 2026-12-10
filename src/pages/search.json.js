@@ -1,8 +1,1 @@
-import { posts } from "../lib/posts.js";
-
-export async function GET() {
-  const entries = await posts();
-  return Response.json(entries.map(({ title, date, href, categories, tags, text }) => ({
-    title, date, url: href, categories, tags, content: text,
-  })));
-}
+export { GET } from "contrast-astro/search";

@@ -1,0 +1,14 @@
+---
+import Base from "./Base.astro";
+import Heading from "../components/Heading.astro";
+import { posts } from "../lib/posts.js";
+
+const entries = await posts();
+---
+<Base title="Home" math={entries.some(post => post.excerpt.includes('class="katex'))}>
+  {entries.map(post => <article>
+    <Heading {...post}/>
+    <Fragment set:html={post.excerpt}/>
+    <footer class="button"><a href={post.href}>read more</a></footer>
+  </article>)}
+</Base>

@@ -1,0 +1,15 @@
+---
+import BlogPost from "../../layouts/BlogPost.astro";
+import { posts } from "contrast-astro/posts";
+
+export async function getStaticPaths() {
+  const entries = await posts();
+  return entries.map((post, index) => ({
+    params: { slug: post.id },
+    props: { post, previous: entries[index + 1], next: entries[index - 1] },
+  }));
+}
+
+const { post } = Astro.props;
+---
+<BlogPost {...Astro.props} head={post.head}><Fragment set:html={post.html}/></BlogPost>

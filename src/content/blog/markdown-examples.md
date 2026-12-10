@@ -1,6 +1,6 @@
 ---
 title:  "Markdown examples"
-date: 2017-02-01
+pubDate: 2017-02-01
 description: "Showcase of markdown features such a headings, blockquotes, tables, lists and code."
 ---
 

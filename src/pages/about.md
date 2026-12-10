@@ -1,5 +1,5 @@
 ---
-layout: ../layouts/Page.astro
+layout: contrast-astro/Page.astro
 title: About
 description: A simple and elegant Astro theme.
 hero: /assets/about.svg
@@ -9,11 +9,11 @@ Contrast is a lightweight blog theme with a searchable archive, light and dark c
 
 ## Writing
 
-Add a Markdown file to `src/posts/` and give it a title and date. The filename becomes the post URL. Use `<!--more-->` to mark the end of the homepage excerpt.
+Add a Markdown file to `src/content/blog/` and give it a title and `pubDate`. A file named `hello.md` appears at `/blog/hello/`. Use `<!--more-->` to mark the end of the homepage excerpt.
 
 ## Configuration
 
-Set the site title, author, navigation and layout in `src/site.js`. Choose `frame`, `index`, or `minimal` for the stylesheet.
+Set the site title, author, navigation and layout in `src/consts.ts`. Choose `frame`, `index`, or `minimal` for the stylesheet.
 
 ## Math and code
 
