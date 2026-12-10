@@ -1,0 +1,41 @@
+---
+import Menu from "../components/Menu.astro";
+import site from "../site.js";
+import { url } from "../lib/urls.js";
+import mathCSS from "katex/dist/katex.min.css?url";
+
+const { title, description = site.description, author = site.author, math } = Astro.props;
+---
+<!doctype html>
+<html lang={site.lang}>
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>{title ? title + " | " : ""}{site.title}</title>
+    <meta name="description" content={description}/>
+    <meta name="author" content={author}/>
+    <meta name="generator" content={Astro.generator}/>
+    <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)}/>
+    <link rel="stylesheet" href={url(`/assets/${site.style}.css`)}/>
+    <link rel="stylesheet" href={url("/assets/PT-Sans/index.css")}/>
+    {math && <link rel="stylesheet" href={mathCSS}/>}
+    <link rel="alternate" type="application/atom+xml" title={site.title} href={url("/feed.xml")}/>
+    <script type="module" is:inline src={url("/assets/utils.js")}></script>
+  </head>
+  <body>
+    <header class="hover">
+      <h1 class:list={[site.navigation.length && site.external.length && "full"]}><a href={url("/")}>{site.title}</a></h1>
+      <Menu items={site.navigation}/>
+      <Menu items={site.external}/>
+    </header>
+    <dialog id="search" data-search-url={url("/search.json")} aria-label="Search posts">
+      <main class="search">
+        <header><svg aria-hidden="true" width="1.3em" height="1.3em" viewBox="0 0 24 24" fill="none" stroke="#46f" stroke-width="2" stroke-linecap="round"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input type="search" class="search" placeholder="Search" aria-label="Search posts" autofocus/></header>
+        <div aria-label="Search results"></div>
+        <template><article><header><a></a><time></time></header><div></div></article></template>
+      </main>
+    </dialog>
+    <slot/>
+    {site.footer.length > 0 && <footer class="hover"><div>{site.description}</div><Menu items={site.footer}/></footer>}
+  </body>
+</html>

@@ -1,0 +1,7 @@
+---
+import site from "../site.js";
+
+const date = new Date(Astro.props.date);
+const text = date.toLocaleDateString(site.lang, { ...site.dateFormat, timeZone: "UTC" });
+---
+<time datetime={date.toISOString()}>{text}</time>

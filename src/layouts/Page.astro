@@ -1,0 +1,11 @@
+---
+import Base from "./Base.astro";
+import Heading from "../components/Heading.astro";
+const { frontmatter } = Astro.props;
+---
+<Base {...frontmatter} math={frontmatter.math}>
+  <article>
+    <Heading {...frontmatter} href={Astro.url.pathname}/>
+    <slot/>
+  </article>
+</Base>
