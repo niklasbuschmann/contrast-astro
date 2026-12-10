@@ -48,7 +48,7 @@ async function search() {
       link.append(...highlight(post.title, pattern));
       time.dateTime = post.date;
       time.textContent = dates.format(new Date(post.date));
-      row.querySelector("div").append(...highlight(post.content.slice(start, start + 340), pattern));
+      row.querySelector("div").append(...highlight(post.content.slice(start, start + 180), pattern));
       return row;
     });
     results.replaceChildren(...rows);

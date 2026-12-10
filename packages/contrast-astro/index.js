@@ -25,7 +25,7 @@ export default function contrast(options = {}) {
   const site = { ...defaults, ...options, comments: { ...defaults.comments, ...options.comments } };
   site.postBase = normalizePostBase(site.postBase);
   if (!options.navigation) {
-    site.navigation = defaults.navigation.map(item => item.url === "/blog/" ? { ...item, url: site.postBase } : item);
+    site.navigation = defaults.navigation.map(item => item.url === defaults.postBase ? { ...item, url: site.postBase } : item);
   }
   let pages = ["/"];
   let reserved = [];

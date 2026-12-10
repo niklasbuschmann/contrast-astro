@@ -2,12 +2,12 @@ export default {
   title: "Contrast",
   author: "",
   description: "A minimal blog theme for Astro.",
-  postBase: "/blog/",
+  postBase: "/",
   lang: "en",
   style: "frame", // frame, index, or minimal
   dateFormat: { month: "long", day: "2-digit", year: "numeric" },
   navigation: [
-    { title: "Archive", url: "/blog/" },
+    { title: "Archive", url: "/" },
     { title: "About", url: "/about/" },
   ],
   external: [

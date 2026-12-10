@@ -1,6 +1,6 @@
 {
   "name": "contrast-astro",
-  "version": "2.2.0",
+  "version": "3.0.0",
   "description": "Contrast layouts, styles and blog helpers for Astro.",
   "license": "Unlicense",
   "type": "module",

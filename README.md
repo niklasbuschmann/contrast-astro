@@ -43,11 +43,11 @@ pubDate: 2026-12-10
 Welcome to my blog.
 ```
 
-Run `npx astro dev`. The homepage shows excerpts, `/blog/` lists the posts, and the first post appears at `/blog/hello/`. Use `<!--more-->` to end an excerpt and `draft: true` to hide a post. The collection accepts both `pubDate` and `date`. Smaller `weight` values sort first among posts published on the same date.
+Run `npx astro dev`. The homepage lists your posts, and the first post appears at `/hello/`. Use `draft: true` to hide a post. The collection accepts both `pubDate` and `date`. Smaller `weight` values sort first among posts published on the same date.
 
 ## Routes and settings
 
-Set `postBase` in the Contrast options to choose where articles appear. The default is `"/blog/"`. With `postBase: "/"`, the homepage is the archive and `hello.md` appears at `/hello/`. With `postBase: "/notes/"`, the archive is at `/notes/` and the article at `/notes/hello/`. Astro’s own `base` sets the deployment path for the entire site.
+Set `postBase` in the Contrast options to choose where articles appear. The default is `"/"`, with the archive on the homepage. Set `postBase: "/blog/"` to show excerpts on the homepage, an archive at `/blog/`, and posts at `/blog/<slug>/`. Other prefixes work the same way. Use `<!--more-->` to mark the end of an excerpt. Astro’s own `base` sets the deployment path for the entire site.
 
 Contrast registers the homepage, archive, article pages, 404 page, icon sprite, search index, Atom and RSS feeds, and blog sitemap. A matching file in `src/pages/` takes precedence. For example, create `src/pages/index.astro` to customize the homepage or `src/pages/feed.xml.js` to keep an existing Atom feed format. Existing 2.1 projects can remove stock route wrappers when upgrading. Keep any routes that contain your own changes.
 
@@ -60,7 +60,20 @@ npx astro build
 npx astro preview
 ```
 
-Deploy `dist/` to a static host. To update the theme, run `npm update contrast-astro` and commit the updated lockfile.
+Deploy `dist/` to a static host.
+
+### Upgrade from 2.x
+
+To keep your existing `/blog/<slug>/` links, set `postBase: "/blog/"` in the options passed to `contrast()`. To adopt root-level links, use the default and remove any stock 2.1 post and archive wrappers under `src/pages/blog/`. Add redirects for old public URLs if you move an existing blog. Your own homepage or feed in `src/pages/` still takes precedence.
+
+After version 3 is published, run the following in the blog repository and commit `package.json` and `package-lock.json`.
+
+```sh
+npm install 'contrast-astro@^3'
+npm run build
+```
+
+For later compatible releases, use `npm update contrast-astro`.
 
 The repository root is a working starter. Run `npm ci` and `npm run dev` to try it. To release the theme, run `npm run build`, inspect `npm publish --workspace contrast-astro --access public --dry-run`, then repeat the publish command without `--dry-run`.
 

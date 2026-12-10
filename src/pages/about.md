@@ -9,7 +9,7 @@ Contrast is a lightweight blog theme with a searchable archive, light and dark c
 
 ## Writing
 
-Add a Markdown file to `src/content/blog/` and give it a title and `pubDate`. A file named `hello.md` appears at `/blog/hello/`. Use `<!--more-->` to mark the end of the homepage excerpt.
+Add a Markdown file to `src/content/blog/` and give it a title and `pubDate`. A file named `hello.md` appears at `/hello/`. Use `<!--more-->` to mark the end of the homepage excerpt.
 
 ## Configuration
 
