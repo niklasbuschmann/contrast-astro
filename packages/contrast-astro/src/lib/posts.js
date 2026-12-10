@@ -6,7 +6,9 @@ import { toText } from "hast-util-to-text";
 import { visit } from "unist-util-visit";
 import { manifest } from "virtual:astro:manifest";
 import PostDocument from "../layouts/PostDocument.astro";
-import { url } from "./urls.js";
+import site from "virtual:contrast/site";
+import { reserved } from "virtual:contrast/routes";
+import { routeUrl, url } from "./urls.js";
 
 function rewriteLinks(tree, resolve) {
   visit(tree, "element", ({ properties }) => {
@@ -18,7 +20,9 @@ function rewriteLinks(tree, resolve) {
 }
 
 async function preparePost(entry, container) {
-  const href = url(`/blog/${entry.id}/`);
+  const path = site.postBase + entry.id;
+  if (reserved.includes(path)) throw new Error(`Post "${entry.id}" conflicts with the existing route ${path}.`);
+  const href = routeUrl(path + "/");
   const permalink = new URL(href, import.meta.env.SITE).href;
   // Render in the post's own URL context and keep any head assets from MDX components.
   const document = await container.renderToString(PostDocument, {
@@ -54,7 +58,7 @@ async function preparePost(entry, container) {
 
 async function collectPosts() {
   const entries = await getCollection("blog", ({ data }) => !data.draft);
-  entries.sort((a, b) => b.data.pubDate - a.data.pubDate || a.id.localeCompare(b.id));
+  entries.sort((a, b) => b.data.pubDate - a.data.pubDate || (a.data.weight ?? 0) - (b.data.weight ?? 0) || a.id.localeCompare(b.id));
   const container = await AstroContainer.create({
     // Give each container its own route list and the site's compiled asset map.
     manifest: { ...manifest, routes: [] }, renderers: manifest.renderers,

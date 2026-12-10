@@ -1,7 +1,7 @@
 {
   "name": "contrast-blog",
   "private": true,
-  "version": "2.1.0",
+  "version": "2.2.0",
   "type": "module",
   "workspaces": [
     "packages/contrast-astro"
@@ -18,7 +18,7 @@
     "astro": "7.5.0",
     "@astrojs/mdx": "8.2.0",
     "@astrojs/sitemap": "3.7.7",
-    "contrast-astro": "^2.1.0"
+    "contrast-astro": "^2.2.0"
   },
   "overrides": {
     "katex": "0.19.1",

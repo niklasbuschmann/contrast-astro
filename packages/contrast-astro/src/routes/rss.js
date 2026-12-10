@@ -1,4 +1,4 @@
-import { blogFeed } from "contrast-astro/feed";
+import { blogFeed } from "../lib/feed.js";
 
 export async function GET({ site }) {
   const feed = await blogFeed(site);

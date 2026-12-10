@@ -1,30 +1,18 @@
 # Contrast for Astro
 
-A Markdown and MDX blog with full-text search, Atom and RSS feeds, and build-time KaTeX and syntax highlighting. The npm package provides the theme layouts and styles. This repository includes a complete starter blog.
+A Markdown and MDX blog theme with full-text search, Atom and RSS feeds, and build-time KaTeX and syntax highlighting.
 
-## Installation
+## Start a blog
 
-In an Astro project, install [`contrast-astro`](https://www.npmjs.com/package/contrast-astro) from npm.
-
-```sh
-npm install contrast-astro
-```
-
-Contrast 2.1 requires Astro 7.5 or later in the 7.x series. In a new project, npm also installs the compatible Astro and MDX peer dependencies. Run `npm update contrast-astro` to pick up compatible theme releases.
-
-## Minimal example
-
-To start from an empty directory with Node.js 24 LTS and npm, create a project with one Markdown page.
+From an empty directory, use Node.js 24 LTS and npm.
 
 ```sh
-mkdir my-blog
-cd my-blog
 npm init -y
 npm install contrast-astro
-mkdir -p src/pages
+mkdir -p src/content/blog
 ```
 
-Create `astro.config.mjs` in `my-blog/`. Set `site` to your public URL. Empty menus keep the header focused on the single page.
+Set your public URL and blog title in `astro.config.mjs`.
 
 ```js
 import { defineConfig } from "astro/config";
@@ -32,59 +20,48 @@ import contrast from "contrast-astro";
 
 export default defineConfig({
   site: "https://example.com",
-  integrations: [contrast({ title: "My blog", navigation: [], external: [] })],
+  integrations: [contrast({ title: "My blog", navigation: [] })],
 });
 ```
 
-Create `src/pages/index.md`. The `layout` field applies the theme to the homepage.
+Create `src/content.config.ts` to register the blog collection.
 
-```markdown
----
-layout: contrast-astro/Page.astro
-title: Hello, world
----
+```ts
+import { blogCollection } from "contrast-astro/collection";
 
-My first page with Contrast.
+export const collections = { blog: blogCollection() };
 ```
 
-Run `npx astro dev` from `my-blog/` and open the URL Astro prints. To change the stylesheet, pass `style: "index"` or `style: "minimal"` alongside `title`. The default is `"frame"`.
-
-## Write a post
-
-For a blog with a post index and individual post pages, use the starter’s [blog collection](src/content.config.ts), [homepage](src/pages/index.astro) and [post route](src/pages/blog/%5B...slug%5D.astro) with its [post layout](src/layouts/BlogPost.astro). The homepage route replaces the single Markdown homepage above. The starter also shows how to enable [MDX and the sitemap](astro.config.mjs) and add [feeds and search](src/pages/).
-
-Create `src/content/blog/random-walk.md` to publish a post at `/blog/random-walk/`.
+Create `src/content/blog/hello.md`.
 
 ```markdown
 ---
-title: A symmetric random walk
+title: Hello, world
 pubDate: 2026-12-10
 ---
 
-Take a step left or right with equal probability.
-
-<!--more-->
-
-After $n$ independent steps from the origin, the mean squared displacement is
-
-$$
-\langle S_n^2\rangle = n.
-$$
+Welcome to my blog.
 ```
 
-The homepage uses the first block as the excerpt, or everything before `<!--more-->` if you include it. Use `.mdx` for posts with Astro components. Add `draft: true` to the front matter to keep a post unpublished.
+Run `npx astro dev`. The homepage shows excerpts, `/blog/` lists the posts, and the first post appears at `/blog/hello/`. Use `<!--more-->` to end an excerpt and `draft: true` to hide a post. The collection accepts both `pubDate` and `date`. Smaller `weight` values sort first among posts published on the same date.
 
-## Build and deploy
+## Routes and settings
 
-Build the site and preview the generated `dist/` directory locally.
+Set `postBase` in the Contrast options to choose where articles appear. The default is `"/blog/"`. With `postBase: "/"`, the homepage is the archive and `hello.md` appears at `/hello/`. With `postBase: "/notes/"`, the archive is at `/notes/` and the article at `/notes/hello/`. Astro’s own `base` sets the deployment path for the entire site.
+
+Contrast registers the homepage, archive, article pages, 404 page, icon sprite, search index, Atom and RSS feeds, and blog sitemap. A matching file in `src/pages/` takes precedence. For example, create `src/pages/index.astro` to customize the homepage or `src/pages/feed.xml.js` to keep an existing Atom feed format. Existing 2.1 projects can remove stock route wrappers when upgrading. Keep any routes that contain your own changes.
+
+Set `style` to `"frame"` (default), `"index"`, or `"minimal"`. Set `navigation` and `external` for header links. For articles with embedded Astro components, add the MDX integration as shown in the [starter configuration](astro.config.mjs).
+
+## Build and update
 
 ```sh
 npx astro build
 npx astro preview
 ```
 
-With only the example homepage, Astro reports an empty or missing `blog` collection and still builds `dist/index.html`. Deploy `dist/` to your static host.
+Deploy `dist/` to a static host. To update the theme, run `npm update contrast-astro` and commit the updated lockfile.
 
-The repository starter reads `SITE_URL` and `BASE_PATH` from the environment. For a project site such as `https://username.github.io/contrast-astro/`, build the starter with `SITE_URL=https://username.github.io BASE_PATH=/contrast-astro npm run build`.
+The repository root is a working starter. Run `npm ci` and `npm run dev` to try it. To release the theme, run `npm run build`, inspect `npm publish --workspace contrast-astro --access public --dry-run`, then repeat the publish command without `--dry-run`.
 
 Contrast uses the [Unlicense](UNLICENSE.txt). Font and icon license notices ship with the theme.

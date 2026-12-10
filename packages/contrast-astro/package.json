@@ -1,6 +1,6 @@
 {
   "name": "contrast-astro",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "description": "Contrast layouts, styles and blog helpers for Astro.",
   "license": "Unlicense",
   "type": "module",
@@ -35,7 +35,8 @@
     "./posts": "./src/lib/posts.js",
     "./feed": "./src/lib/feed.js",
     "./search": "./src/lib/search.js",
-    "./icons": "./src/lib/icons.js"
+    "./icons": "./src/lib/icons.js",
+    "./collection": "./src/collection.js"
   },
   "peerDependencies": {
     "astro": "^7.5.0",

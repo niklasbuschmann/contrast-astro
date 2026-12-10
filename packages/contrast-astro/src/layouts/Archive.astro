@@ -4,11 +4,12 @@ import Base from "./Base.astro";
 import Heading from "../components/Heading.astro";
 import { posts } from "../lib/posts.js";
 import PostDate from "../components/PostDate.astro";
+const { title = "Archive", description = "A complete list of all blog articles.", hero = archiveImage } = Astro.props;
 const entries = await posts();
 ---
-<Base title="Archive">
+<Base {title} {description}>
   <main>
-    <Heading title="Archive" description="A complete list of all blog articles." hero={archiveImage}/>
+    <Heading {title} {description} {hero}/>
     <nav class="archive">{entries.map((post, index) => <>
       {index > 0 && <hr/>}
       <article>

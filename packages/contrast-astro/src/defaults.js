@@ -2,6 +2,7 @@ export default {
   title: "Contrast",
   author: "",
   description: "A minimal blog theme for Astro.",
+  postBase: "/blog/",
   lang: "en",
   style: "frame", // frame, index, or minimal
   dateFormat: { month: "long", day: "2-digit", year: "numeric" },

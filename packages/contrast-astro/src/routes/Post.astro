@@ -1,6 +1,6 @@
 ---
-import BlogPost from "../../layouts/BlogPost.astro";
-import { posts } from "contrast-astro/posts";
+import BlogPost from "../layouts/BlogPost.astro";
+import { posts } from "../lib/posts.js";
 
 export async function getStaticPaths() {
   const entries = await posts();

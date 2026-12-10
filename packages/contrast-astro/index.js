@@ -1,3 +1,4 @@
+import { normalizePostBase, registerRoutes } from "./src/routes.js";
 import defaults from "./src/defaults.js";
 import { unified } from "@astrojs/markdown-remark";
 import remarkMath from "remark-math";
@@ -22,15 +23,24 @@ function projectLinks(base) {
 
 export default function contrast(options = {}) {
   const site = { ...defaults, ...options, comments: { ...defaults.comments, ...options.comments } };
+  site.postBase = normalizePostBase(site.postBase);
+  if (!options.navigation) {
+    site.navigation = defaults.navigation.map(item => item.url === "/blog/" ? { ...item, url: site.postBase } : item);
+  }
+  let pages = ["/"];
+  let reserved = [];
   return {
     name: "contrast-astro",
     hooks: {
-      "astro:config:setup"({ config, updateConfig, injectRoute, command }) {
-        // Dev matches the old URL directly. Static hosts serve its index.html.
-        injectRoute({
-          pattern: command === "dev" ? "/[...slug]" : "/[...slug]/index.html",
-          entrypoint: new URL("./src/lib/legacy.js", import.meta.url),
-        });
+      "astro:routes:resolved"({ routes }) {
+        const fixed = routes.filter(route => route.params.length === 0);
+        reserved = fixed.map(route => route.pattern.replace(/\/$/, ""));
+        pages = fixed.filter(route => route.type === "page" && route.isPrerendered && !["/404", "/500"].includes(route.pattern))
+          .map(route => route.pattern.replace(/\/$/, "") + "/");
+      },
+      "astro:config:setup"(context) {
+        const { config, updateConfig } = context;
+        registerRoutes(context, site.postBase);
         updateConfig({
           markdown: {
             processor: unified({ remarkPlugins: [remarkMath], rehypePlugins: [rehypeKatex, projectLinks(config.base)] }),
@@ -47,8 +57,11 @@ export default function contrast(options = {}) {
             ssr: { noExternal: ["contrast-astro"] },
             plugins: [{
               name: "contrast-site-config",
-              resolveId(id) { if (id === "virtual:contrast/site") return "\0" + id; },
-              load(id) { if (id === "\0virtual:contrast/site") return "export default " + JSON.stringify(site); },
+              resolveId(id) { if (id === "virtual:contrast/site" || id === "virtual:contrast/routes") return "\0" + id; },
+              load(id) {
+                if (id === "\0virtual:contrast/site") return "export default " + JSON.stringify(site);
+                if (id === "\0virtual:contrast/routes") return `export const pages = ${JSON.stringify(pages)}, reserved = ${JSON.stringify(reserved)};`;
+              },
             }],
           },
         });

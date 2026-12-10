@@ -1,9 +1,7 @@
-# contrast-astro
+# Contrast for Astro
 
-A reusable Astro blog theme with Contrast layouts, search, Atom and RSS helpers, build-time KaTeX, and three styles. Use it with Astro 7.5 or later in the 7.x series.
+A Markdown and MDX blog theme for Astro 7.5 and later in the 7.x series. Install with `npm install contrast-astro`. Add `contrast({ title: "My blog" })` to your Astro integrations and register the `blog` collection with `blogCollection()` from `contrast-astro/collection`.
 
-Install the package and add `contrast(site)` to `integrations` in your Astro configuration. Import `contrast` from `contrast-astro`; `site` is a plain object with your title, author, description and optional settings. The theme reads the Astro content collection named `blog`, with entries published at `/blog/<id>/`. The starter includes the content schema, Markdown and MDX setup, routes and feeds.
+The theme supplies the homepage, archive, post route, feeds, sitemap, search, 404 page and icons. Posts in `src/content/blog/` appear at `/blog/<slug>/` by default. Use `postBase: "/"` for root-level URLs or a prefix such as `"/articles/"`. A file at the matching path in `src/pages/` overrides a theme route.
 
-Use the starter’s `src/layouts/BlogPost.astro` to wrap `contrast-astro/BlogPost.astro` with site-specific markup. The 2.1 post route uses the prepared `post.html` for its content slot and passes `head={post.head}` for styles and scripts used by MDX components. Existing 2.0 blogs should adopt the updated route once when upgrading. The theme also exports the homepage, archive, standalone page and 404 layouts. CSS, fonts, search code and navigation icons ship with the package. Run `npm update contrast-astro` in a consuming blog to take a compatible published update.
-
-Contrast uses the Unlicense. Font Awesome, PT Sans and KaTeX license notices are included in `assets/`.
+See the [installation example and settings](https://github.com/niklasbuschmann/contrast-astro#start-a-blog). Contrast uses the Unlicense. Font Awesome, PT Sans and KaTeX license notices are included in `assets/`.

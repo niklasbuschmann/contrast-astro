@@ -5,12 +5,14 @@ import contrast from "contrast-astro";
 import site from "./src/consts.ts";
 
 const base = (process.env.BASE_PATH || "/").replace(/\/$/, "");
+const posts = site.postBase.replace(/\/$/, "");
+
 export default defineConfig({
   site: process.env.SITE_URL || "http://localhost:4321",
   base: base || "/",
   integrations: [contrast(site), mdx(), sitemap()],
   redirects: {
-    "/archive": base + "/blog/",
-    "/welcome-to-jekyll": base + "/blog/welcome-to-astro/",
+    "/archive": base + posts + "/",
+    "/welcome-to-jekyll": base + posts + "/welcome-to-astro/",
   },
 });
