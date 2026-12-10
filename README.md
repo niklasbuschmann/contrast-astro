@@ -1,61 +1,82 @@
 # Contrast for Astro
 
-A Markdown and MDX blog with the Contrast design and the [official Astro blog](https://github.com/withastro/astro/tree/main/examples/blog) project structure. The root is a working blog. The reusable npm theme lives in `packages/contrast-astro/`.
+A Markdown and MDX blog with full-text search, Atom and RSS feeds, and build-time KaTeX and syntax highlighting. The repository root is a working blog. The reusable theme lives in [packages/contrast-astro](packages/contrast-astro/).
 
-## Run the blog
+## Run locally
 
-With Node.js 24 LTS, run `npm ci` and `npm run dev` from the root. Use `npm run build` for a production build and `npm run preview` to serve it locally.
+With Node.js 24 LTS installed, run the following from the repository root.
+
+```sh
+npm ci
+npm run dev
+```
+
+Open the URL printed by Astro. Edit `src/consts.ts` to set the title, author, description and style. Choose `frame` (default), `index` or `minimal`.
 
 ## Write a post
 
-Create `src/content/blog/first-post.md`. It will appear at `/blog/first-post/`.
+Create `src/content/blog/random-walk.md` to publish a post at `/blog/random-walk/`.
 
 ```markdown
 ---
 title: A symmetric random walk
-description: The variance after independent steps.
 pubDate: 2026-12-10
-tags: [probability]
 ---
 
 Take a step left or right with equal probability.
 
 <!--more-->
 
-After $n$ independent steps from the origin,
+After $n$ independent steps from the origin, the mean squared displacement is
 
 $$
 \langle S_n^2\rangle = n.
 $$
 ```
 
-The `blog` collection is defined in `src/content.config.ts`. Supported front matter includes `updatedDate`, a local `heroImage`, `tags`, `categories`, `author`, and `draft: true`. Put `<!--more-->` in Markdown to end the homepage excerpt, or use the default first block. MDX also supports Astro components. The blog builds KaTeX and syntax highlighting into its HTML. Add `linenos` to a fenced code block for line numbers.
+The homepage uses the first block as the excerpt, or everything before `<!--more-->` if you include it. Use `.mdx` for posts with Astro components. Add `draft: true` to the front matter to keep a post unpublished.
 
-Edit `src/consts.ts` for the title, author, description and stylesheet (`frame`, `index`, or `minimal`). Navigation, footer, language, date format, Disqus and Isso settings can also be supplied there. See the theme’s `src/defaults.js` for the options. Use `src/layouts/BlogPost.astro` for site-specific post markup. Keep your own files in `public/` or alongside your posts.
+## Use Contrast in your own blog
 
-## Pages and feeds
-
-The homepage shows excerpts, `/blog/` lists the posts, and `src/pages/blog/[...slug].astro` renders individual entries through the post layout. The starter publishes `/rss.xml`, the existing Atom feed at `/feed.xml`, the search index at `/search.json`, and the sitemap at `/sitemap-index.xml`.
-
-For an existing Contrast site, move the contents of `src/posts/` to `src/content/blog/` and move your site settings from `src/site.js` to `src/consts.ts`. Existing `date` fields are accepted as `pubDate`. The built site supplies redirects for previous root-level post URLs and the archive. Static site pages take precedence when a name is reserved.
-
-## Use a separately versioned theme
-
-For a personal site, use the standalone blog download or keep the root app and remove the `packages/` workspace. The app depends on `contrast-astro`; routes and posts stay in the blog. Before the theme is on npm, install the supplied package tarball. Once the package is published, switch to the registry and commit the updated lockfile.
+Once the theme is on npm, copy `src/`, `public/`, `astro.config.mjs`, `tsconfig.json` and the root `package.json` into a new directory. From that directory, run
 
 ```sh
-npm install contrast-astro@^2
-npm run build
+npm pkg delete workspaces
+npm install
+npm run dev
 ```
 
-Future compatible releases can be installed with `npm update contrast-astro`. The full source repository uses an npm workspace so a fresh clone also builds before the first publication. To release the theme from the source repository, run `npm run build`, then `npm publish --dry-run --workspace contrast-astro`. When ready, publish with `npm publish --access public --workspace contrast-astro`.
+The starter already declares `contrast-astro` as a dependency. Commit the generated `package-lock.json`. To take a compatible theme update, run `npm update contrast-astro` and commit the updated lockfile. Your posts, settings and routes live in your blog repository.
 
-## Upgrade a 2.0 blog
+## Build and deploy
 
-Update the theme and replace `src/pages/blog/[...slug].astro` with the route in this starter (or apply the small route patch). The route passes `post.head` to the layout and places `post.html` in its content slot. A custom post layout can continue to wrap that slot. Each production build renders each published post body once and reuses it for the article, excerpts, search and feeds. Development requests read fresh content.
+Set `SITE_URL` to your public origin so canonical URLs, feeds and the sitemap point to your site.
 
-## Deploy
+```sh
+SITE_URL=https://example.com npm run build
+npm run preview
+```
 
-For GitHub Pages, select **GitHub Actions** in **Settings → Pages**, then push to `main` or `master`, or trigger the workflow manually. On another host, set `SITE_URL` to the origin and optionally `BASE_PATH` to a project path. Publish the contents of `dist/`.
+Deploy the generated `dist/` directory to a static host. For a project site such as `https://username.github.io/contrast-astro/`, build with `SITE_URL=https://username.github.io` and `BASE_PATH=/contrast-astro`.
 
-Contrast uses the Unlicense. Font, icon and KaTeX notices are included in the theme package.
+## Publish the theme
+
+From the repository root, sign in with an npm account that has two-factor authentication enabled. The workspace flag selects the reusable theme.
+
+```sh
+npm login
+npm ci
+npm run build
+npm publish --workspace contrast-astro --access public --dry-run
+```
+
+Check the package name, version and files in the preview, then publish and confirm the registry version.
+
+```sh
+npm publish --workspace contrast-astro --access public
+npm view contrast-astro version
+```
+
+For later releases, give the package a new version first. For a bug fix, use `npm version patch --workspace contrast-astro` and commit the updated manifest and lockfile.
+
+Contrast uses the [Unlicense](UNLICENSE.txt). Font and icon license notices ship with the theme.
