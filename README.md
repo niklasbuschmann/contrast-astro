@@ -62,19 +62,4 @@ npx astro preview
 
 Deploy `dist/` to a static host.
 
-### Upgrade from 2.x
-
-To keep your existing `/blog/<slug>/` links, set `postBase: "/blog/"` in the options passed to `contrast()`. To adopt root-level links, use the default and remove any stock 2.1 post and archive wrappers under `src/pages/blog/`. Add redirects for old public URLs if you move an existing blog. Your own homepage or feed in `src/pages/` still takes precedence.
-
-After version 3 is published, run the following in the blog repository and commit `package.json` and `package-lock.json`.
-
-```sh
-npm install 'contrast-astro@^3'
-npm run build
-```
-
-For later compatible releases, use `npm update contrast-astro`.
-
-The repository root is a working starter. Run `npm ci` and `npm run dev` to try it. To release the theme, run `npm run build`, inspect `npm publish --workspace contrast-astro --access public --dry-run`, then repeat the publish command without `--dry-run`.
-
 Contrast uses the [Unlicense](UNLICENSE.txt). Font and icon license notices ship with the theme.
