@@ -13,7 +13,7 @@ Add a Markdown file to `src/content/blog/` and give it a title and `pubDate`. A 
 
 ## Configuration
 
-Set the site title, author, navigation and layout in `src/consts.ts`. Choose `frame`, `index`, or `minimal` for the stylesheet.
+Set the site title, author, navigation and layout in `astro.config.mjs`. Choose `frame`, `index`, or `minimal` for the stylesheet.
 
 ## Math and code
 

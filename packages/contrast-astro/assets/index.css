@@ -340,7 +340,7 @@ header.hero, .archive header {
   overflow: auto hidden;
 }
 
-.rouge-table, .gist {
+.gist {
   pre, tr, td {
     background: inherit !important;
     font-size: inherit;

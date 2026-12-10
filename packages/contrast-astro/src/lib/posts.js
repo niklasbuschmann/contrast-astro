@@ -3,56 +3,47 @@ import { experimental_AstroContainer as AstroContainer } from "astro/container";
 import { fromHtml } from "hast-util-from-html";
 import { toHtml } from "hast-util-to-html";
 import { toText } from "hast-util-to-text";
-import { visit } from "unist-util-visit";
 import { manifest } from "virtual:astro:manifest";
 import PostDocument from "../layouts/PostDocument.astro";
-import site from "virtual:contrast/site";
-import { reserved } from "virtual:contrast/routes";
-import { routeUrl, url } from "./urls.js";
+import site from "../site.js";
+import { rewriteLinks, routeUrl, url } from "./urls.js";
 
-function rewriteLinks(tree, resolve) {
-  visit(tree, "element", ({ properties }) => {
-    for (const attr of ["href", "src", "poster"]) {
-      const value = properties[attr];
-      if (typeof value === "string" && value) properties[attr] = resolve(value);
-    }
-  });
+export function staticRoutes() {
+  return manifest.routes.map(({ routeData }) => routeData).filter(route => route.pathname);
 }
 
-async function preparePost(entry, container) {
+async function preparePost(entry, container, reserved) {
   const path = site.postBase + entry.id;
-  if (reserved.includes(path)) throw new Error(`Post "${entry.id}" conflicts with the existing route ${path}.`);
+  if (reserved.has(path)) throw new Error(`Post "${entry.id}" conflicts with the existing route ${path}.`);
   const href = routeUrl(path + "/");
-  const permalink = new URL(href, import.meta.env.SITE).href;
+  const permalink = new URL(href, import.meta.env.SITE);
   // Render in the post's own URL context and keep any head assets from MDX components.
   const document = await container.renderToString(PostDocument, {
     partial: false, props: { entry }, params: { slug: entry.id }, request: new Request(permalink),
   });
   const root = fromHtml(document);
-  const elements = root.children.find(node => node.tagName === "html").children;
-  const head = toHtml(elements.find(node => node.tagName === "head").children);
-  const body = elements.find(node => node.tagName === "body");
+  const { children } = root.children.find(node => node.tagName === "html");
+  const head = toHtml(children.find(node => node.tagName === "head").children);
+  const body = children.find(node => node.tagName === "body");
   const html = toHtml(body.children);
 
-  rewriteLinks(body, value => {
-    if (/^(?:[a-z][a-z\d+.-]*:|\/\/)/i.test(value)) return value;
-    if (value.startsWith("/")) return url(value);
-    const target = new URL(value, permalink);
-    return target.pathname + target.search + target.hash;
-  });
-
-  const end = body.children.findIndex(node => node.type === "comment" && node.value.trim() === "more");
-  const excerpt = end < 0
-    ? body.children.filter(node => node.type === "element").slice(0, 1)
-    : body.children.slice(0, end);
-  const hasMath = html.includes('class="katex');
-  const summary = toHtml(excerpt);
   const text = toText(body).replace(/\s+/g, " ").trim();
 
-  rewriteLinks(body, value => new URL(value, permalink).href);
+  // Feeds are read off-site; excerpts on the homepage should navigate within the current site.
+  rewriteLinks(body, value => new URL(url(value), permalink).href);
+  const feedHtml = toHtml(body.children);
+  const end = body.children.findIndex(node => node.type === "comment" && node.value.trim() === "more");
+  const excerpt = { type: "root", children: end < 0
+    ? body.children.filter(node => node.type === "element").slice(0, 1)
+    : body.children.slice(0, end) };
+  rewriteLinks(excerpt, value => {
+    const link = new URL(value);
+    return link.origin === permalink.origin ? link.pathname + link.search + link.hash : value;
+  });
+
   return {
-    ...entry.data, date: entry.data.pubDate, entry, id: entry.id, href, permalink,
-    html, head, hasMath, excerpt: summary, text, feedHtml: toHtml(body.children),
+    ...entry.data, date: entry.data.pubDate, entry, id: entry.id, href, permalink: permalink.href,
+    html, head, hasMath: html.includes('class="katex'), excerpt: toHtml(excerpt), text, feedHtml,
   };
 }
 
@@ -75,7 +66,8 @@ async function collectPosts() {
       return (path || manifest.base).replace(/\/$/, "") + "/" + file;
     },
   });
-  return Promise.all(entries.map(entry => preparePost(entry, container)));
+  const reserved = new Set(staticRoutes().map(route => route.route));
+  return Promise.all(entries.map(entry => preparePost(entry, container, reserved)));
 }
 
 let productionPosts;
@@ -83,4 +75,11 @@ export function posts() {
   // Dev requests must see Markdown edits and changes to imported images.
   if (import.meta.env.DEV) return collectPosts();
   return productionPosts ??= collectPosts();
+}
+
+export function lastModified(entries) {
+  return entries.reduce((latest, post) => {
+    const date = post.updatedDate ?? post.date;
+    return latest && latest > date ? latest : date;
+  }, undefined);
 }

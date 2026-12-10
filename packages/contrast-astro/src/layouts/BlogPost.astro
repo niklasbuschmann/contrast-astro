@@ -3,9 +3,9 @@ import { Image } from "astro:assets";
 import Base from "./Base.astro";
 import PostDate from "../components/PostDate.astro";
 import Heading from "../components/Heading.astro";
-import site from "virtual:contrast/site";
+import site from "../site.js";
 const { post, previous, next } = Astro.props;
-const { disqusShortname, issoUrl } = site.comments;
+const { disqusShortname, issoUrl } = site.comments ?? {};
 ---
 <Base {...post} math={post.hasMath}>
   <Fragment slot="head" set:html={Astro.props.head}/>

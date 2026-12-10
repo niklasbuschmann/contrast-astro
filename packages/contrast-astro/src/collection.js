@@ -6,7 +6,7 @@ export function blogCollection(loaderOptions = {}) {
   return defineCollection({
     loader: glob({ base: "./src/content/blog", pattern: "**/*.{md,mdx}", ...loaderOptions }),
     schema: ({ image }) => z.preprocess(value => {
-      if (value && typeof value === "object" && "date" in value && !("pubDate" in value)) {
+      if (value?.date !== undefined && value.pubDate === undefined) {
         return { ...value, pubDate: value.date };
       }
       return value;

@@ -28,7 +28,7 @@ function highlight(text, pattern) {
 
 const dates = new Intl.DateTimeFormat(document.documentElement.lang, { month: "short", year: "numeric", timeZone: "UTC" });
 async function search() {
-  const term = input.value.toLowerCase().trim();
+  const query = input.value;
   try {
     index ??= fetch(dialog.dataset.searchUrl).then(async response => {
       if (!response.ok) throw new Error(response.statusText);
@@ -36,7 +36,8 @@ async function search() {
       return posts.map(post => ({ ...post, text: [post.title, post.content, ...post.categories, ...post.tags].join(" ").toLowerCase() }));
     });
     const posts = await index;
-    if (term !== input.value.toLowerCase().trim()) return;
+    if (query !== input.value) return;
+    const term = query.trim().toLowerCase();
     const escaped = term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     const pattern = term && new RegExp(`(${escaped})`, "iu");
     const rows = posts.filter(post => post.text.includes(term)).map(post => {
@@ -62,7 +63,6 @@ for (const opener of document.querySelectorAll('[data-action="search"]')) {
   opener.addEventListener("click", event => {
     event.preventDefault();
     dialog.showModal();
-    input.focus();
     if (input.value) search();
   });
 }

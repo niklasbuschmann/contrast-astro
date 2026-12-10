@@ -1,6 +1,6 @@
 {
   "name": "contrast-astro",
-  "version": "3.0.0",
+  "version": "4.0.0",
   "description": "Contrast layouts, styles and blog helpers for Astro.",
   "license": "Unlicense",
   "type": "module",
@@ -44,6 +44,8 @@
   },
   "dependencies": {
     "@astrojs/markdown-remark": "7.4.0",
+    "@fortawesome/free-brands-svg-icons": "5.15.4",
+    "@fortawesome/free-solid-svg-icons": "5.15.4",
     "feed": "6.0.0",
     "hast-util-from-html": "2.1.0",
     "hast-util-to-html": "9.0.7",
@@ -51,6 +53,12 @@
     "katex": "0.19.1",
     "rehype-katex": "7.0.1",
     "remark-math": "6.0.0",
-    "unist-util-visit": "5.2.0"
+    "unist-util-visit": "5.2.0",
+    "xml-js": "1.6.11"
+  },
+  "peerDependenciesMeta": {
+    "@astrojs/mdx": {
+      "optional": true
+    }
   }
 }
