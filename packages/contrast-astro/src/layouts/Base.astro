@@ -30,7 +30,7 @@ const { title, description = site.description, author = site.author, math } = As
   </head>
   <body>
     <header class="hover">
-      <h1 class:list={[site.navigation.length && site.external.length && "full"]}><a href={routeUrl("/")}>{site.title}</a></h1>
+      <h1><a href={routeUrl("/")}>{site.title}</a></h1>
       <Menu items={site.navigation}/>
       <Menu items={site.external}/>
     </header>
