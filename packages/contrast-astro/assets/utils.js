@@ -1,72 +1,43 @@
-const dialog = document.querySelector("dialog[data-search-url]");
-const input = dialog.querySelector("input");
-const results = dialog.querySelector("[aria-label='Search results']");
-const body = document.body;
-const rowTemplate = dialog.querySelector("template");
-let index;
+const search_icon = `<svg aria-hidden="true" focusable="false" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+  <circle cx="10" cy="10" r="7"></circle>
+  <path d="m15 15 6 6"></path>
+</svg>`;
+const color_icon = `<svg viewBox="0 0 24 24" style="width: 1.25rem; height: 1.25rem; stroke: currentColor; stroke-width: 1.85; fill: none" aria-hidden="true">
+  <g style="stroke:light-dark(currentColor, transparent)"><path d="M20.8 14.1A9 9 0 0 1 9.9 3.2a9 9 0 1 0 10.9 10.9Z"/></g>
+  <g style="stroke:light-dark(transparent, currentColor)"><circle cx="12" cy="12" r="4.3"/><path d="M12 1.5V4m0 16v2.5M1.5 12H4m16 0h2.5M4.6 4.6l1.8 1.8m11.2 11.2 1.8 1.8M4.6 19.4l1.8-1.8M17.6 6.4l1.8-1.8"/></g>
+</svg>`;
 
-body.style.colorScheme = localStorage.getItem("theme") || "light dark";
-for (const toggle of document.querySelectorAll('[data-action="toggle"]')) {
-  toggle.addEventListener("click", event => {
-    event.preventDefault();
-    const scheme = body.style.colorScheme;
-    const light = scheme === "light dark" ? matchMedia("(prefers-color-scheme: light)").matches : scheme === "light";
-    body.style.colorScheme = light ? "dark" : "light";
-    localStorage.setItem("theme", body.style.colorScheme);
-  });
-}
+const $ = id => document.querySelector(id);
 
-function highlight(text, pattern) {
-  if (!pattern) return [text];
-  return text.split(pattern).map((part, i) => {
-    if (i % 2 === 0) return part;
-    const mark = document.createElement("mark");
-    mark.textContent = part;
-    return mark;
-  });
-}
-
-const dates = new Intl.DateTimeFormat(document.documentElement.lang, { month: "short", year: "numeric", timeZone: "UTC" });
-async function search() {
-  const query = input.value;
-  try {
-    index ??= fetch(dialog.dataset.searchUrl).then(async response => {
-      if (!response.ok) throw new Error(response.statusText);
-      const posts = await response.json();
-      return posts.map(post => ({ ...post, text: [post.title, post.content, ...post.categories, ...post.tags].join(" ").toLowerCase() }));
-    });
-    const posts = await index;
-    if (query !== input.value) return;
-    const term = query.trim().toLowerCase();
-    const escaped = term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    const pattern = term && new RegExp(`(${escaped})`, "iu");
-    const rows = posts.filter(post => post.text.includes(term)).map(post => {
-      const row = rowTemplate.content.cloneNode(true);
-      const link = row.querySelector("a");
-      const time = row.querySelector("time");
-      const start = Math.max(0, post.content.toLowerCase().indexOf(term) - 60);
-      link.href = post.url;
-      link.append(...highlight(post.title, pattern));
-      time.dateTime = post.date;
-      time.textContent = dates.format(new Date(post.date));
-      row.querySelector("div").append(...highlight(post.content.slice(start, start + 180), pattern));
-      return row;
-    });
-    results.replaceChildren(...rows);
-  } catch {
-    index = undefined;
-    results.textContent = "Could not load the search index.";
-  }
-}
-
-for (const opener of document.querySelectorAll('[data-action="search"]')) {
-  opener.addEventListener("click", event => {
-    event.preventDefault();
-    dialog.showModal();
-    if (input.value) search();
-  });
-}
-input.addEventListener("input", search);
-dialog.addEventListener("click", event => {
-  if (event.target === dialog) dialog.close();
+document.addEventListener('DOMContentLoaded', () => {
+  document.querySelectorAll('a[href="javascript:toggle()"]').forEach(element => element.innerHTML = color_icon);
+  document.querySelectorAll('a[href="javascript:search()"]').forEach(element => element.innerHTML = search_icon);
 });
+
+document.body.style.colorScheme = localStorage.getItem('theme') || 'light dark';
+
+window.toggle = () => {
+  const light = localStorage.theme ? localStorage.theme == 'light' : matchMedia('(prefers-color-scheme: light)').matches;
+  localStorage.theme = light ? 'dark' : 'light';
+  document.body.style.colorScheme = light ? 'dark' : 'light';
+};
+
+window.search = async () => {
+  $('dialog').showModal();
+  const posts = JSON.parse(localStorage.posts || null) || await fetch($('dialog').dataset.searchUrl).then(response => response.json());
+  posts.forEach(post => post.text = [post.title, post.content].concat(post.categories || []).concat(post.tags || []).join(' ').toLowerCase());
+  $('dialog input').oninput = ({target}) => {
+    const term = target.value.toLowerCase().trim();
+    const mark = text => text.replace(term, `<mark>${term}</mark>`);
+    $('dialog main div').innerHTML = posts.filter(post => post.text.includes(term))
+      .map(({title, content, url, date}) => {
+        const start = Math.max(content.toLowerCase().indexOf(term) - 60, 0);
+        const excerpt = content.slice(start, start + 180);
+        return `<article onclick="window.location.href = '${url}'"><header><a>${mark(title)}</a><time datetime="${date}">${new Date(date).toLocaleDateString('en-US', {month: 'short', year: 'numeric'})}</time></header><div>${mark(excerpt)}</div></article>`;
+      })
+      .join('');
+  };
+  $('dialog').onclick = () => $('dialog').close();
+  $('dialog main').onclick = event => event.stopPropagation();
+  localStorage.posts = JSON.stringify(posts);
+};

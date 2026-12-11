@@ -286,17 +286,10 @@ header.hero, .archive header {
   }
 
   article {
-    position: relative;
     padding: .8em 2em;
     border-bottom: 1px solid rgba(130, 135, 150, 0.2);
     transition: .2s;
     overflow: auto;
-
-    & a::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-    }
 
     &:last-of-type {
       border-bottom: none;
