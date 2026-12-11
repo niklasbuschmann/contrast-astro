@@ -1,9 +1,7 @@
 import { visit } from "unist-util-visit";
 
 // A route belongs to the site even when its first segment matches the deployment base.
-export function routeUrl(path) {
-  return import.meta.env.BASE_URL.replace(/\/$/, "") + path;
-}
+export const routeUrl = (path, base = import.meta.env.BASE_URL) => base.replace(/\/$/, "") + path;
 
 export function url(path, base = import.meta.env.BASE_URL) {
   const prefix = base.replace(/\/$/, "");

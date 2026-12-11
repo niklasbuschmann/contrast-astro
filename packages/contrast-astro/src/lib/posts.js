@@ -8,9 +8,7 @@ import PostDocument from "../layouts/PostDocument.astro";
 import site from "../site.js";
 import { rewriteLinks, routeUrl, url } from "./urls.js";
 
-export function staticRoutes() {
-  return manifest.routes.map(({ routeData }) => routeData).filter(route => route.pathname);
-}
+export const staticRoutes = () => manifest.routes.map(({ routeData }) => routeData).filter(route => route.pathname);
 
 async function preparePost(entry, container, reserved) {
   const path = site.postBase + entry.id;
@@ -21,12 +19,9 @@ async function preparePost(entry, container, reserved) {
   const document = await container.renderToString(PostDocument, {
     partial: false, props: { entry }, params: { slug: entry.id }, request: new Request(permalink),
   });
-  const root = fromHtml(document);
-  const { children } = root.children.find(node => node.tagName === "html");
-  const head = toHtml(children.find(node => node.tagName === "head").children);
-  const body = children.find(node => node.tagName === "body");
+  const root = fromHtml(document).children.find(node => node.tagName === "html");
+  const [head, body] = root.children.filter(node => node.type === "element");
   const html = toHtml(body.children);
-
   const text = toText(body).replace(/\s+/g, " ").trim();
 
   // Feeds are read off-site; excerpts on the homepage should navigate within the current site.
@@ -43,7 +38,7 @@ async function preparePost(entry, container, reserved) {
 
   return {
     ...entry.data, date: entry.data.pubDate, entry, id: entry.id, href, permalink: permalink.href,
-    html, head, hasMath: html.includes('class="katex'), excerpt: toHtml(excerpt), text, feedHtml,
+    html, head: toHtml(head.children), hasMath: html.includes('class="katex'), excerpt: toHtml(excerpt), text, feedHtml,
   };
 }
 
@@ -55,27 +50,24 @@ async function collectPosts() {
     manifest: { ...manifest, routes: [] }, renderers: manifest.renderers,
     resolve(id) {
       const file = manifest.entryModules[id];
-      if (!file) {
-        if (import.meta.env.DEV) return url(id);
-        if (id === "astro:scripts/before-hydration.js" || file === "") return "";
-        throw new Error(`Missing built asset for ${id}`);
-      }
-      if (file.startsWith("data:")) return file;
+      if (!file && import.meta.env.DEV) return url(id);
+      if (!file && id === "astro:scripts/before-hydration.js") return "";
+      if (file == null) throw new Error(`Missing built asset for ${id}`);
+      if (file === "" || file.startsWith("data:")) return file;
       const prefix = manifest.assetsPrefix;
       const path = typeof prefix === "object" ? prefix[file.split(".").pop()] ?? prefix.fallback : prefix;
-      return (path || manifest.base).replace(/\/$/, "") + "/" + file;
+      return routeUrl("/" + file, path || manifest.base);
     },
   });
   const reserved = new Set(staticRoutes().map(route => route.route));
   return Promise.all(entries.map(entry => preparePost(entry, container, reserved)));
 }
 
+// Keep one shared promise per build, but reread content on every dev request.
 let productionPosts;
-export function posts() {
-  // Dev requests must see Markdown edits and changes to imported images.
-  if (import.meta.env.DEV) return collectPosts();
-  return productionPosts ??= collectPosts();
-}
+export const posts = import.meta.env.DEV
+  ? collectPosts
+  : () => productionPosts ??= collectPosts();
 
 export function lastModified(entries) {
   return entries.reduce((latest, post) => {

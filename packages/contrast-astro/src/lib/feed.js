@@ -10,7 +10,7 @@ export async function blogFeed(origin) {
     title: site.title, description: site.description, id: home, link: home,
     author: { name: site.author }, language: site.lang, copyright: site.author,
     updated: lastModified(entries) ?? new Date(0),
-    feedLinks: { atom: new URL("feed.xml", home).href, rss: new URL("rss.xml", home).href },
+    feedLinks: { atom: home + "feed.xml", rss: home + "rss.xml" },
   });
   for (const post of entries) {
     feed.addItem({
@@ -19,4 +19,10 @@ export async function blogFeed(origin) {
     });
   }
   return feed;
+}
+
+export async function GET({ site, url: { pathname } }) {
+  const feed = await blogFeed(site);
+  const [body, type] = /\/rss\.xml\/?$/.test(pathname) ? [feed.rss2(), "rss"] : [feed.atom1(), "atom"];
+  return new Response(body, { headers: { "Content-Type": `application/${type}+xml; charset=utf-8` } });
 }

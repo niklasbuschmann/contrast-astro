@@ -2,15 +2,14 @@ import { defineCollection } from "astro:content";
 import { glob } from "astro/loaders";
 import { z } from "astro/zod";
 
+const withPubDate = data => data?.date !== undefined && data.pubDate === undefined
+  ? { ...data, pubDate: data.date }
+  : data;
+
 export function blogCollection(loaderOptions = {}) {
   return defineCollection({
     loader: glob({ base: "./src/content/blog", pattern: "**/*.{md,mdx}", ...loaderOptions }),
-    schema: ({ image }) => z.preprocess(value => {
-      if (value?.date !== undefined && value.pubDate === undefined) {
-        return { ...value, pubDate: value.date };
-      }
-      return value;
-    }, z.object({
+    schema: ({ image }) => z.preprocess(withPubDate, z.object({
       title: z.string(),
       description: z.string().optional(),
       pubDate: z.coerce.date(),
