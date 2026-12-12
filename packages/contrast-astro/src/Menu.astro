@@ -1,0 +1,13 @@
+---
+import { sprite, symbols } from "./icons.js";
+import site, { route, url } from "./site.js";
+const { items } = Astro.props;
+const link = path => path === site.postBase ? route(path) : url(path);
+---
+{items.length > 0 && <nav>{items.map(({ title, url, icon, action }) =>
+  action === "toggle" || action === "search"
+    ? <button data-action={action} aria-label={title}><svg aria-hidden="true"><use href={sprite + "ui-" + action}/></svg></button>
+    : <a href={action ? "#" + action : link(url)} data-action={action} aria-label={icon || action ? title : undefined}>
+        {symbols.has(icon) ? <svg aria-hidden="true"><use href={sprite + icon}/></svg> : title}
+      </a>
+)}</nav>}

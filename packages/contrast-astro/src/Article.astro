@@ -1,20 +1,21 @@
 ---
 import { Image } from "astro:assets";
 import Base from "./Base.astro";
-import PostDate from "../components/PostDate.astro";
-import Heading from "../components/Heading.astro";
-import site from "../site.js";
-const { post, previous, next, view = {} } = Astro.props;
+import PostDate from "./PostDate.astro";
+import Heading from "./Heading.astro";
+import site from "./site.js";
+const { post, frontmatter, previous, next, view = {}, head } = Astro.props;
+const page = post ?? { ...frontmatter, href: Astro.url.pathname };
+const { disqusShortname, issoUrl } = post && site.comments || {};
 view.body = Astro.slots.render("default");
 const html = await view.body;
-const { disqusShortname, issoUrl } = site.comments ?? {};
 ---
-<Base {...post} math={post.hasMath ?? html.includes('class="katex')}>
-  <Fragment slot="head" set:html={Astro.props.head}/>
+<Base {...page} math={page.math ?? page.hasMath ?? html.includes('class="katex')}>
+  <Fragment slot="head" set:html={head}/>
   <article>
-    {post.heroImage && <Image src={post.heroImage} alt="" />}
-    <Heading {...post}/>
-    {post.updatedDate && <p>Updated <PostDate date={post.updatedDate}/></p>}
+    {post?.heroImage && <Image src={post.heroImage} alt=""/>}
+    <Heading {...page}/>
+    {post?.updatedDate && <p>Updated <PostDate date={post.updatedDate}/></p>}
     <Fragment set:html={html}/>
     {(disqusShortname || issoUrl) && <>
       <hr/>

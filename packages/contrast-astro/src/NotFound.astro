@@ -1,0 +1,48 @@
+---
+import Base from "./Base.astro";
+import { route } from "./site.js";
+---
+<Base title="404: Page not found">
+  <main class="not-found"><div class="message">
+    <div class="cover" aria-hidden="true"><i></i></div>
+    <div>
+      <h1>Page not found</h1>
+      <p>This page may have moved, or the link may be out of date.</p><br/>
+      <p class="button"><a href={route("/")}>Back to home</a></p>
+    </div>
+  </div></main>
+</Base>
+
+<style is:global>
+.not-found {
+  display: grid;
+  place-items: center;
+  .message { display: flex; align-items: center; flex-wrap: wrap; gap: clamp(2rem, 5vw, 4rem); }
+  h1 { margin: 0; font: clamp(1.95rem, 4vw, 3rem)/1.08 Georgia, serif; letter-spacing: -.035em; }
+  p { margin: .85rem 0 1.25rem; color: light-dark(#525b6a, #c0c7d4); font-size: 1rem; text-align: start; }
+}
+
+.not-found .cover {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: clamp(9rem, 19vw, 13rem);
+  aspect-ratio: 4 / 5;
+  padding: .6rem;
+  background: linear-gradient(90deg, #112336, #365168 .4rem, #1d344c .65rem);
+  border: 1px solid #536578;
+  border-radius: 2px 6px 6px 2px;
+  box-shadow: 2px 2px #dfd4b8, 3px 4px #676a66;
+
+  &::before { content: ""; grid-area: 1 / 1; place-self: stretch; margin-inline: .3rem -.1rem; border: 1px solid #a68e60; }
+  i { grid-area: 1 / 1; position: relative; width: 34%; aspect-ratio: 1; border: 1px solid #b49b6a; border-radius: 50%; }
+  i::before, i::after {
+    content: "";
+    position: absolute;
+    inset: -14%;
+    background: repeating-conic-gradient(#f2d89d 0 45deg, #b9975f 45deg 90deg);
+    clip-path: polygon(50% 0, 57% 43%, 100% 50%, 57% 57%, 50% 100%, 43% 57%, 0 50%, 43% 43%);
+  }
+  i::before { inset: 5%; transform: rotate(45deg); }
+}
+</style>

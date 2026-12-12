@@ -1,0 +1,47 @@
+---
+import Menu from "./Menu.astro";
+import site, { route } from "./site.js";
+import fonts from "../assets/PT-Sans/index.css?url";
+import { sprite } from "./icons.js";
+import utils from "../assets/utils.js?url&no-inline";
+import katex from "katex/dist/katex.min.css?url";
+
+const styles = import.meta.glob("../assets/*.css", { eager: true, query: "?url", import: "default" });
+const { title, description = site.description, author = site.author, math } = Astro.props;
+---
+<!doctype html>
+<html lang={site.lang}>
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>{title && title + " | "}{site.title}</title>
+  <meta name="description" content={description}/>
+  <meta name="author" content={author}/>
+  <meta name="generator" content={Astro.generator}/>
+  <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)}/>
+  <link rel="stylesheet" href={styles[`../assets/${site.style}.css`]}/>
+  <link rel="stylesheet" href={fonts}/>
+  {math && <link rel="stylesheet" href={katex}/>}
+  <link rel="alternate" type="application/rss+xml" title={site.title} href={route("/rss.xml")}/>
+  <link rel="alternate" type="application/atom+xml" title={site.title} href={route("/feed.xml")}/>
+  <script type="module" is:inline src={utils}></script>
+  <slot name="head"/>
+</head>
+<body>
+  <header class="hover">
+    <h1><a href={route("/")}>{site.title}</a></h1>
+    <Menu items={site.navigation}/><Menu items={site.external}/>
+  </header>
+  <dialog id="search" data-search-url={route("/search.json")} aria-label="Search posts">
+    <main class="search">
+      <header>
+        <svg aria-hidden="true" width="1.3em" height="1.3em" color="#57f"><use href={sprite + "ui-search"}/></svg>
+        <input type="search" placeholder="Search" aria-label="Search posts" autofocus/>
+      </header>
+      <div aria-label="Search results"></div>
+    </main>
+  </dialog>
+  <slot/>
+  {site.footer.length > 0 && <footer class="hover"><div>{site.description}</div><Menu items={site.footer}/></footer>}
+</body>
+</html>
