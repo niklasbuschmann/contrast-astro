@@ -120,6 +120,12 @@ Set `style` to `"frame"` (default), `"index"`, or `"minimal"`. For MDX, run `npx
 
 Version 4 generates posts only at the configured `postBase`. If you change published URLs, add the specific redirects you need to Astro’s `redirects` setting. The starter now publishes one sitemap at `/sitemap.xml`. If you submitted `/sitemap-index.xml` to a search engine, update the submitted URL.
 
+## Custom layouts
+
+Use `postIndex()` from `contrast-astro/posts` for lists that only need post metadata. Use `posts()` for full HTML, excerpts, feed content and search text.
+
+For a custom article page, call `const { Content } = await render(post.entry)` with `render` from `astro:content`, then place `<Content />` in your layout. Astro includes styles and scripts from MDX components automatically. The theme no longer provides a separate `post.head` string.
+
 ## Update the theme
 
 Run `npm update contrast-astro` to install theme updates within the version range in your `package.json`, then rebuild. To use the same KaTeX and CSS selector versions as the starter, copy its `overrides` into your root manifest and run `npm install`. See the [starter package.json](package.json).

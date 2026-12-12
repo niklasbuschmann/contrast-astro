@@ -1,9 +1,10 @@
 ---
+import { render } from "astro:content";
 import BlogPost from "../layouts/BlogPost.astro";
-import { posts } from "../lib/posts.js";
+import { postIndex } from "../lib/posts.js";
 
 export async function getStaticPaths() {
-  const entries = await posts();
+  const entries = await postIndex();
   return entries.map((post, index) => ({
     params: { slug: post.id },
     props: { post, previous: entries[index + 1], next: entries[index - 1] },
@@ -11,5 +12,8 @@ export async function getStaticPaths() {
 }
 
 const { post } = Astro.props;
+const view = Astro.locals.contrastView ?? post.view;
+const { Content } = await (view.content ??= render(post.entry));
+if (!Astro.locals.contrastView && view.page) return await view.page;
 ---
-<BlogPost {...Astro.props} head={post.head}><Fragment set:html={post.html}/></BlogPost>
+<BlogPost {...Astro.props} {view}><Content/></BlogPost>

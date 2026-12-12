@@ -2,10 +2,10 @@
 import archiveImage from "../../assets/library.svg?url";
 import Base from "./Base.astro";
 import Heading from "../components/Heading.astro";
-import { posts } from "../lib/posts.js";
+import { postIndex } from "../lib/posts.js";
 import PostDate from "../components/PostDate.astro";
 const { title = "Archive", description = "A complete list of all blog articles.", hero = archiveImage } = Astro.props;
-const entries = await posts();
+const entries = await postIndex();
 ---
 <Base {title} {description}>
   <main>

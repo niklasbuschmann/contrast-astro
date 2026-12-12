@@ -1,9 +1,9 @@
 import xml from "xml-js";
-import { lastModified, posts, staticRoutes } from "../lib/posts.js";
+import { lastModified, postIndex, staticRoutes } from "../lib/posts.js";
 import { routeUrl } from "../lib/urls.js";
 
 export async function GET({ site }) {
-  const entries = await posts();
+  const entries = await postIndex();
   const urls = new Map(staticRoutes()
     .filter(route => route.type === "page" && route.prerender && !["/404", "/500"].includes(route.route))
     .map(route => [new URL(routeUrl(route.route.replace(/\/$/, "") + "/"), site).href, undefined]));

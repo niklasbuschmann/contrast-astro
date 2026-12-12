@@ -12,11 +12,19 @@ function lineNumbers(node) {
 
 export default function contrast(options) {
   const site = siteConfig(options);
-  return { name: "contrast-astro", hooks: { "astro:config:setup": setup } };
+  const hooks = { "astro:config:setup": setup, "astro:routes:resolved": routesResolved };
+  return { name: "contrast-astro", hooks };
+
+  function routesResolved({ routes }) {
+    site.routes = routes.filter(route => route.pathname)
+      .map(({ pattern: route, type, isPrerendered: prerender }) => ({ route, type, prerender }));
+  }
 
   function setup(context) {
     const { config, updateConfig } = context;
     registerRoutes(context, site.postBase);
+    site.symbols = menuSymbols(site);
+    site.trailingSlash = config.trailingSlash === "always" || (config.trailingSlash === "ignore" && config.build.format === "directory");
     const rehypePlugins = [rehypeKatex];
     if (config.base !== "/") rehypePlugins.push(() => tree => rewriteLinks(tree, path => url(path, config.base)));
     const processor = unified({ remarkPlugins: [remarkMath], rehypePlugins });
@@ -25,7 +33,10 @@ export default function contrast(options) {
       markdown: { processor, shikiConfig },
       vite: {
         ssr: { noExternal: ["contrast-astro"] },
-        define: { __CONTRAST_SITE__: JSON.stringify({ ...site, symbols: menuSymbols(site) }) },
+        plugins: [{
+          name: "contrast-astro",
+          config: () => ({ define: { __CONTRAST_SITE__: JSON.stringify(site) } }),
+        }],
       },
     });
   }

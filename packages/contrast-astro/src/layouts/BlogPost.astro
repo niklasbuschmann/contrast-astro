@@ -4,16 +4,18 @@ import Base from "./Base.astro";
 import PostDate from "../components/PostDate.astro";
 import Heading from "../components/Heading.astro";
 import site from "../site.js";
-const { post, previous, next } = Astro.props;
+const { post, previous, next, view = {} } = Astro.props;
+view.body = Astro.slots.render("default");
+const html = await view.body;
 const { disqusShortname, issoUrl } = site.comments ?? {};
 ---
-<Base {...post} math={post.hasMath}>
+<Base {...post} math={post.hasMath ?? html.includes('class="katex')}>
   <Fragment slot="head" set:html={Astro.props.head}/>
   <article>
     {post.heroImage && <Image src={post.heroImage} alt="" />}
     <Heading {...post}/>
     {post.updatedDate && <p>Updated <PostDate date={post.updatedDate}/></p>}
-    <slot/>
+    <Fragment set:html={html}/>
     {(disqusShortname || issoUrl) && <>
       <hr/>
       {issoUrl && <><div id="isso-thread"></div><script is:inline defer data-isso={issoUrl} src={issoUrl.replace(/\/$/, "") + "/js/embed.min.js"}></script></>}
