@@ -1,0 +1,17 @@
+---
+import { render } from "astro:content";
+import Article from "./Article.astro";
+import { postIndex } from "./posts.js";
+
+export async function getStaticPaths() {
+  return (await postIndex()).map((post, i, all) => ({
+    params: { slug: post.id }, props: { post, previous: all[i+1], next: all[i-1] },
+  }));
+}
+
+const { post } = Astro.props;
+const { contrastView } = Astro.locals;
+if (!contrastView && post.view.page) return post.view.page;
+const { Content } = await render(post.entry);
+---
+<Article {...Astro.props} view={contrastView ?? post.view}><Content/></Article>

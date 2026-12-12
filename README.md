@@ -1,135 +1,51 @@
 # Contrast for Astro
 
-A Markdown and MDX blog theme with search, full-text RSS (`/rss.xml`) and Atom (`/feed.xml`) feeds, and build-time KaTeX and syntax highlighting.
+A Markdown and MDX blog theme with search, light and dark modes, full-text RSS and Atom feeds, and build-time KaTeX and syntax highlighting.
+
+[Live demo](https://niklasbuschmann.github.io/contrast-astro-demo/) · [Starter](https://github.com/niklasbuschmann/contrast-astro-demo) · [npm](https://www.npmjs.com/package/contrast-astro)
 
 ## Start a blog
 
-### 1. Create the project
-
-Install [Node.js 24 LTS](https://nodejs.org/) with npm, then run these commands in a terminal.
+With Node.js 24 and npm, create a copy of the demo and install its dependencies.
 
 ```sh
-mkdir my-blog
+npm create astro@latest my-blog -- --template niklasbuschmann/contrast-astro-demo --install
 cd my-blog
-npm init -y
-npm pkg set type=module scripts.dev="astro dev" scripts.build="astro build" scripts.preview="astro preview"
-npm install contrast-astro
-mkdir -p src/content/blog src/pages
-```
-
-### 2. Configure the blog and its menu
-
-Create `astro.config.mjs` in `my-blog/`. Replace `https://example.com` with the public URL of your site before publishing.
-
-```js
-import { defineConfig } from "astro/config";
-import contrast from "contrast-astro";
-
-export default defineConfig({
-  site: "https://example.com",
-  integrations: [contrast({
-    title: "My blog",
-    postBase: "/blog/",
-    navigation: [
-      { title: "Archive", url: "/blog/" },
-      { title: "About", url: "/about/" },
-    ],
-    external: [
-      { title: "Subscribe", url: "/rss.xml", icon: "rss" },
-      { title: "Search posts", action: "search" },
-      { title: "Toggle color scheme", action: "toggle" },
-    ],
-  })],
-});
-```
-
-The site title links to the homepage. `navigation` lists the text links in display order. `external` adds feed, search and color-scheme controls to the header. Contrast creates the archive at `postBase`. You create the About page in step 5.
-
-Set `icon` to a Font Awesome Free brand or solid icon name such as `"github"` or `"rss"`. Contrast embeds menu icons as inline SVG at build time. If an icon is missing, the link displays its title.
-
-### 3. Register the posts
-
-Create `src/content.config.ts` to register the blog collection.
-
-```ts
-import { blogCollection } from "contrast-astro/collection";
-
-export const collections = { blog: blogCollection() };
-```
-
-### 4. Write your first post
-
-Create `src/content/blog/hello.md`. The filename gives the post its URL, `/blog/hello/`. The text before `<!--more-->` appears on the homepage.
-
-```markdown
----
-title: Hello, world
-pubDate: 2026-12-10
----
-
-Welcome to my blog.
-
-<!--more-->
-
-This is my first post.
-```
-
-### 5. Create the About page
-
-Create `src/pages/about.md`. The layout gives this page the same header and menu as the posts.
-
-```markdown
----
-layout: contrast-astro/Page.astro
-title: About
----
-
-I write about mathematics and software.
-```
-
-To add another menu page, create a file such as `src/pages/contact.md` with the same layout and add `{ title: "Contact", url: "/contact/" }` to `navigation`.
-
-### 6. Run the blog
-
-```sh
 npm run dev
 ```
 
-Open the local URL printed by Astro (usually `http://localhost:4321`). Click **Archive**, open **Hello, world**, then click **About**. Click the site title to return to the homepage.
+Edit [the welcome post](https://github.com/niklasbuschmann/contrast-astro-demo/blob/main/src/content/blog/welcome.md) and [the site configuration](https://github.com/niklasbuschmann/contrast-astro-demo/blob/main/astro.config.mjs). The [starter README](https://github.com/niklasbuschmann/contrast-astro-demo#deploy) covers deployment.
 
-### 7. Build and publish
+## Add to an existing Astro site
 
-Stop the development server with Ctrl+C, then build and preview the production site.
+For Astro 7.5 and later 7.x releases, run `npm install contrast-astro`.
+
+1. In [astro.config.mjs](https://github.com/niklasbuschmann/contrast-astro-demo/blob/main/astro.config.mjs), set `site` to your public URL, import `contrast` from `"contrast-astro"` and add `contrast({ title: "My blog" })` to `integrations`.
+2. In [src/content.config.ts](https://github.com/niklasbuschmann/contrast-astro-demo/blob/main/src/content.config.ts), import `blogCollection` from `"contrast-astro/collection"` and register `blog: blogCollection()` in `collections`.
+3. Add Markdown posts to `src/content/blog/` with a `title` and `pubDate` or `date`. For MDX, run `npx astro add mdx`.
+4. Create an [About page](https://github.com/niklasbuschmann/contrast-astro-demo/blob/main/src/pages/about.astro) or remove its link from `navigation`. Markdown pages can use `layout: contrast-astro/Page.astro`.
+
+## Settings
+
+- By default the archive is the homepage and posts appear at `/<slug>/`. The starter sets `postBase: "/blog/"` for a separate archive and a homepage with excerpts. Use `<!--more-->` to end an excerpt.
+- Use Astro’s `base` for a deployment subdirectory. Keep it out of menu URLs.
+- Set `style` to `"frame"` (default), `"index"` or `"minimal"`. Use `navigation` for text links and `external` for Font Awesome icons and actions. See the [defaults](https://github.com/niklasbuschmann/contrast-astro/blob/main/src/config.js).
+- Set `draft: true` to hide a post. On the same date, lower `weight` values sort first.
+- A matching file in `src/pages/` overrides a theme route, including the homepage, archive, posts, 404 page, `/search.json`, `/rss.xml`, `/feed.xml` and `/sitemap.xml`.
+
+For custom layouts, import `postIndex()` for metadata or `posts()` for rendered content from `contrast-astro/posts`. To render an article, pass `post.entry` to `render()` from `astro:content` and use the returned `<Content />` component.
+
+## Development
+
+To preview local theme changes, clone both repositories side by side and start in `contrast-astro/`.
 
 ```sh
-npm run build
-npm run preview
+npm ci
+cd ../contrast-astro-demo
+npm install --no-save ../contrast-astro
+npm run dev
 ```
 
-Deploy the contents of `dist/` to a static host. If your host builds from Git, use `npm run build` as its build command and `dist` as its output directory.
+Run `npm ci` in the demo to switch back to the published version.
 
-For GitHub Pages at `https://username.github.io/my-blog/`, set `site: "https://username.github.io"` and `base: "/my-blog"` in `astro.config.mjs`. Keep the menu URLs as written. Contrast adds the deployment prefix to them. Follow [Astro’s GitHub Pages guide](https://docs.astro.build/en/guides/deploy/github/) to configure the deployment workflow.
-
-## Routes and settings
-
-The default `postBase` is `"/"`, with the archive on the homepage and posts at `/<slug>/`. If you change `postBase` in the example, update the Archive menu URL to match. Astro’s own `base` sets the deployment path for the entire site.
-
-Use `draft: true` to hide a post. The collection accepts both `pubDate` and `date`. Smaller `weight` values sort first among posts published on the same date.
-
-Contrast registers the homepage, archive, article pages, 404 page, search index, Atom and RSS feeds, and blog sitemap. A matching file in `src/pages/` takes precedence. For example, create `src/pages/index.astro` to customize the homepage or `src/pages/feed.xml.js` to keep an existing Atom feed format.
-
-Set `style` to `"frame"` (default), `"index"`, or `"minimal"`. For MDX, run `npx astro add mdx`. The [starter configuration](astro.config.mjs) already includes it.
-
-Version 4 generates posts only at the configured `postBase`. If you change published URLs, add the specific redirects you need to Astro’s `redirects` setting. The starter now publishes one sitemap at `/sitemap.xml`. If you submitted `/sitemap-index.xml` to a search engine, update the submitted URL.
-
-## Custom layouts
-
-Use `postIndex()` from `contrast-astro/posts` for lists that only need post metadata. Use `posts()` for full HTML, excerpts, feed content and search text.
-
-For a custom article page, call `const { Content } = await render(post.entry)` with `render` from `astro:content`, then place `<Content />` in your layout. Astro includes styles and scripts from MDX components automatically. The theme no longer provides a separate `post.head` string.
-
-## Update the theme
-
-Run `npm update contrast-astro` to install theme updates within the version range in your `package.json`, then rebuild. To use the same KaTeX and CSS selector versions as the starter, copy its `overrides` into your root manifest and run `npm install`. See the [starter package.json](package.json).
-
-Contrast uses the [Unlicense](UNLICENSE.txt). Font and icon license notices ship with the theme.
+[Unlicense](https://github.com/niklasbuschmann/contrast-astro/blob/main/UNLICENSE.txt). Font, icon and KaTeX license notices ship with the theme.

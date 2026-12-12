@@ -1,0 +1,20 @@
+---
+import archive from "../assets/library.svg?url";
+import Base from "./Base.astro";
+import Heading from "./Heading.astro";
+import PostDate from "./PostDate.astro";
+import { postIndex } from "./posts.js";
+const { title = "Archive", description = "A complete list of all blog articles.", hero = archive } = Astro.props;
+---
+<Base {title} {description}>
+  <main>
+    <Heading {title} {description} {hero}/>
+    <nav class="archive">{(await postIndex()).map(({ href, title, description, date }, i) => <>
+      {i > 0 && <hr/>}
+      <article>
+        <header><h2><a {href}>{title}</a></h2><PostDate {date}/></header>
+        {description && <span>{description}</span>}
+      </article>
+    </>)}</nav>
+  </main>
+</Base>
