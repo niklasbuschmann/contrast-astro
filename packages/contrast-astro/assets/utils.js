@@ -1,35 +1,26 @@
-const dialog = document.querySelector('#search');
-const input = dialog.querySelector('input');
-const results = dialog.querySelector('div');
-const style = document.body.style;
-style.colorScheme = localStorage.theme || 'light dark';
+const $ = id => document.querySelector(id);
 
-let index;
-document.addEventListener('click', event => {
-  const action = event.target.closest('nav button')?.dataset.action;
-  if (action === 'toggle') {
-    const dark = localStorage.theme ? localStorage.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
-    style.colorScheme = localStorage.theme = dark ? 'light' : 'dark';
-  }
-  if (action === 'search') {
-    dialog.showModal();
-    index ??= fetch(dialog.dataset.searchUrl).then(response => response.json());
-  }
-  if (event.target === dialog) dialog.close();
-});
+document.body.style.colorScheme = localStorage.getItem('theme') || 'light dark';
 
-input.oninput = async () => {
-  const posts = await index;
-  const term = input.value.trim().toLowerCase();
-  const match = text => text.toLowerCase().indexOf(term);
-  const mark = text => {
-    const i = match(text);
-    return !term || i < 0 ? text : text.replace(text.slice(i, i + term.length), '<mark>$&</mark>');
-  };
-  results.innerHTML = posts.map(({title, content, url, date, categories, tags}) => {
-    if (match([title, content].concat(categories, tags).join(' ')) < 0) return '';
-    const start = Math.max(match(content) - 60, 0);
-    const month = new Date(date).toLocaleDateString('en-US', {month: 'short', year: 'numeric'});
-    return `<article><header><a href="${url}">${mark(title)}</a><time datetime="${date}">${month}</time></header><div>${mark(content.slice(start, start + 180))}</div></article>`;
-  }).join('');
+window.toggle = () => {
+  const light = localStorage.theme ? localStorage.theme == 'light' : matchMedia('(prefers-color-scheme: light)').matches;
+  localStorage.theme = document.body.style.colorScheme = light ? 'dark' : 'light';
+};
+
+window.search = async () => {
+  $('dialog').showModal();
+  window.posts = JSON.parse(localStorage.posts || null) || await fetch($('dialog').dataset.searchUrl).then(response => response.json());
+  localStorage.posts = JSON.stringify(posts);
+  for (let post of window.posts)
+    post.text = [post.title, post.content].concat(post.categories || []).concat(post.tags || []).join(' ').toLowerCase();
+  $('dialog').onclick = ({target, currentTarget}) => (target == currentTarget) ? $('dialog').close() : '';
+};
+
+$('dialog input').oninput = ({target}) => {
+  const regex = new RegExp(RegExp.escape(target.value.trim()), 'i');
+  const mark = str => str.replace(regex, text => `<mark>${text}</mark>`);
+  $('dialog main div').innerHTML = window.posts.filter(({text}) => regex.test(text)).map(({title, text, content, url, date, time}) => `<article onclick="location.href='${url}'">
+    <header><a>${mark(title)}</a><time datetime="${date}">${new Date(date).toDateString().slice(4, 15)}</time></header>
+    <div>${mark(content.slice(Math.max(0, content.search(regex) - 60)).slice(0, 180))}</div>
+  </article>`).join('');
 };

@@ -6,7 +6,7 @@ const link = path => path === site.postBase ? route(path) : url(path);
 ---
 {items.length > 0 && <nav>{items.map(({ title, url, icon, action }) =>
   action === "toggle" || action === "search"
-    ? <button data-action={action} aria-label={title}><Icon {action}/></button>
+    ? <button data-action={action} onclick={`window.${action}()`} aria-label={title}><Icon {action}/></button>
     : <a href={action ? "#" + action : link(url)} data-action={action} aria-label={icon || action ? title : undefined}>
         <Icon name={icon}>{title}</Icon>
       </a>
