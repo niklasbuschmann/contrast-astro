@@ -5,9 +5,11 @@ import site, { route } from "./site.js";
 
 export const sprite = route("/assets/fontawesome/icons.svg#");
 export const symbols = new Map();
-const icons = site.navigation.concat(site.external, site.footer).map(item => item.icon);
-for (const { iconName: id, icon: [w, h, , , path] } of [...Object.values(fab), ...Object.values(fas)]) {
-  if (icons.includes(id)) symbols.set(id, `<symbol id="${id}" viewBox="0 0 ${w} ${h}"><path fill="currentColor" d="${path}"/></symbol>`);
+const icons = new Set(site.navigation.concat(site.external, site.footer).map(item => item.icon));
+for (const { iconName, icon: [w, h, aliases, , path] } of [...Object.values(fab), ...Object.values(fas)]) {
+  for (const id of [iconName, ...aliases]) {
+    if (icons.has(id)) symbols.set(id, `<symbol id="${id}" viewBox="0 0 ${w} ${h}"><path fill="currentColor" d="${path}"/></symbol>`);
+  }
 }
 
 export function GET() {
