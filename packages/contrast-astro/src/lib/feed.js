@@ -3,7 +3,7 @@ import { lastModified, posts } from "./posts.js";
 import { url } from "./urls.js";
 import site from "../site.js";
 
-export async function blogFeed(origin) {
+export async function blogFeed(origin, type = "atom") {
   const entries = await posts();
   const home = new URL(url("/"), origin).href;
   const feed = new Feed({
@@ -15,14 +15,16 @@ export async function blogFeed(origin) {
   for (const post of entries) {
     feed.addItem({
       title: post.title, id: post.permalink, link: post.permalink, date: post.updatedDate ?? post.date, published: post.date,
-      description: post.description, author: [{ name: post.author || site.author }], content: post.feedHtml,
+      description: type === "rss" ? post.feedHtml : post.description,
+      author: [{ name: post.author || site.author }], content: post.feedHtml,
     });
   }
   return feed;
 }
 
 export async function GET({ site, url: { pathname } }) {
-  const feed = await blogFeed(site);
-  const [body, type] = /\/rss\.xml\/?$/.test(pathname) ? [feed.rss2(), "rss"] : [feed.atom1(), "atom"];
+  const type = /\/rss\.xml\/?$/.test(pathname) ? "rss" : "atom";
+  const feed = await blogFeed(site, type);
+  const body = type === "rss" ? feed.rss2() : feed.atom1();
   return new Response(body, { headers: { "Content-Type": `application/${type}+xml; charset=utf-8` } });
 }

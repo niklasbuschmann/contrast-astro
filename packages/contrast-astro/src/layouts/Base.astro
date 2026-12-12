@@ -24,6 +24,7 @@ const { title, description = site.description, author = site.author, math } = As
     <link rel="stylesheet" href={({ frame: frameCSS, index: indexCSS, minimal: minimalCSS })[site.style]}/>
     <link rel="stylesheet" href={fontsCSS}/>
     {math && <link rel="stylesheet" href={mathCSS}/>}
+    <link rel="alternate" type="application/rss+xml" title={site.title} href={routeUrl("/rss.xml")}/>
     <link rel="alternate" type="application/atom+xml" title={site.title} href={routeUrl("/feed.xml")}/>
     <script type="module" is:inline src={utils}></script>
     <slot name="head"/>

@@ -1,6 +1,6 @@
 # Contrast for Astro
 
-A Markdown and MDX blog theme with full-text search, Atom and RSS feeds, and build-time KaTeX and syntax highlighting.
+A Markdown and MDX blog theme with search, full-text RSS (`/rss.xml`) and Atom (`/feed.xml`) feeds, and build-time KaTeX and syntax highlighting.
 
 ## Start a blog
 
@@ -35,7 +35,7 @@ export default defineConfig({
       { title: "About", url: "/about/" },
     ],
     external: [
-      { title: "Subscribe", url: "/feed.xml", icon: "rss" },
+      { title: "Subscribe", url: "/rss.xml", icon: "rss" },
       { title: "Search posts", action: "search" },
       { title: "Toggle color scheme", action: "toggle" },
     ],

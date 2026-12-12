@@ -15,7 +15,7 @@ export function siteConfig({ postBase = "/", ...options } = {}) {
     external: [
       { title: "Toggle color scheme", action: "toggle" },
       { title: "GitHub", url: "https://github.com/niklasbuschmann/contrast-astro", icon: "github" },
-      { title: "Subscribe", url: "/feed.xml", icon: "rss" },
+      { title: "Subscribe", url: "/rss.xml", icon: "rss" },
       { title: "Search posts", action: "search" },
     ],
     footer: [],
