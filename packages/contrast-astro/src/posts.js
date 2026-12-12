@@ -29,18 +29,23 @@ export const postIndex = cached(async () => {
   }).sort((a, b) => b.date - a.date || (a.weight ?? 0) - (b.weight ?? 0) || a.id.localeCompare(b.id));
 });
 
+async function postBody({ entry: { rendered }, permalink }, view) {
+  if (view.body != null) return view.body;
+  if (rendered && !rendered.metadata?.imagePaths?.length) return rendered.html;
+
+  // MDX and local images need Astro's renderer. Reuse the page when its route runs later.
+  const state = new FetchState(new Request(permalink));
+  state.locals.contrastView = view;
+  view.page = state.rewrite(state.url);
+  const response = await view.page;
+  if (import.meta.env.DEV) await response.text();
+  if (!response.ok || view.body == null) throw new Error(`Could not render ${permalink} (${response.status})`);
+  return view.body;
+}
+
 async function prepare({ view, ...post }) {
-  const { permalink, entry: { rendered } } = post;
-  // If a feed gets to MDX or a local image first, keep the page for Astro's static route.
-  if (!view.body && (!rendered || rendered.metadata?.imagePaths?.length)) {
-    const state = new FetchState(new Request(permalink));
-    state.locals.contrastView = view;
-    view.page = state.rewrite(state.url);
-    const response = await view.page;
-    if (import.meta.env.DEV) await response.text();
-    if (!response.ok || !view.body) throw new Error(`Could not render ${permalink} (${response.status})`);
-  }
-  const html = await (view.body ?? rendered.html);
+  const html = await postBody(post, view);
+  const { permalink } = post;
   const tree = fromHtml(html, { fragment: true });
   const text = toText(tree).replace(/\s+/g, " ").trim();
   rewriteLinks(tree, path => new URL(url(path), permalink).href);

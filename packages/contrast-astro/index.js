@@ -11,14 +11,17 @@ function register({ config, injectRoute }, base) {
   const pages = files.map(f => ("/" + f.replaceAll("\\", "/")).replace(/(?:\/index)?\.[^.]+$/, ""));
   const key = path => path.replace(/\/$/, "").replace(/\[(\.\.\.)?[^\]]+\]/g, "[$1]");
   const owned = new Set(pages.concat(Object.keys(config.redirects)).map(key));
-  const paths = {
-    "/": "Home.astro", [base.slice(0, -1) || "/"]: "Archive.astro",
-    [base + "[...slug]"]: "Post.astro", "/404": "NotFound.astro",
-    "/rss.xml": "feed.js", "/feed.xml": "feed.js", "/search.json": "search.js", "/sitemap.xml": "sitemap.js",
-  };
-  for (const [pattern, file] of Object.entries(paths)) {
+  function add(pattern, file) {
     if (!owned.has(key(pattern))) injectRoute({ pattern, entrypoint: new URL("./src/" + file, import.meta.url) });
   }
+  if (base !== "/") add("/", "Home.astro");
+  add(base.slice(0, -1) || "/", "Archive.astro");
+  add(base + "[...slug]", "Post.astro");
+  add("/404", "NotFound.astro");
+  add("/rss.xml", "feed.js");
+  add("/feed.xml", "feed.js");
+  add("/search.json", "search.js");
+  add("/sitemap.xml", "sitemap.js");
 }
 
 function pre(node) {

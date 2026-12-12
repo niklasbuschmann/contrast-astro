@@ -68,9 +68,7 @@ a {
   text-decoration: inherit;
 
   &:hover { box-shadow: 0 2px; }
-
   body > header &, footer &, nav & { font-weight: bold; }
-
   header &, footer &, nav &:not(:hover) { color: inherit; }
 }
 
@@ -218,7 +216,6 @@ main.search {
   }
 
   a { font-size: 1.2em; font-weight: bold; }
-  a::after { content: ""; position: absolute; inset: 0; }
 
   input {
     width: 100%;
@@ -231,7 +228,6 @@ main.search {
   }
 
   article {
-    position: relative;
     padding: .8em 2em;
     border-bottom: 1px solid #82879633;
     transition: .2s;
@@ -244,15 +240,9 @@ main.search {
 }
 
 .pagination {
-  a {
-    margin: 0;
-    padding: .2em 0;
-    font-size: 1.15em;
-    line-height: 1.35;
-
-    &:first-child { text-align: left; margin-right: auto; }
-    &:nth-child(2) { text-align: right; margin-left: auto; }
-  }
+  a { margin: 0; padding: .2em 0; font-size: 1.15em; line-height: 1.35; }
+  a[rel="prev"] { text-align: left; margin-right: auto; }
+  a[rel="next"] { text-align: right; margin-left: auto; }
 
   small {
     display: block;
@@ -265,15 +255,13 @@ main.search {
 
 .katex-display { overflow: auto hidden; }
 
-.gist {
-  pre, tr, td {
-    background: inherit !important;
-    font-size: inherit;
-    color: inherit;
-    border: 0;
-    margin: 0 1.5em 0 0;
-    padding: 0;
-  }
+.gist :is(pre, tr, td) {
+  background: inherit !important;
+  font-size: inherit;
+  color: inherit;
+  border: 0;
+  margin: 0 1.5em 0 0;
+  padding: 0;
 }
 
 pre.astro-code { background: var(--code) !important; }

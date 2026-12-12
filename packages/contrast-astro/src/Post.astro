@@ -10,8 +10,8 @@ export async function getStaticPaths() {
 }
 
 const { post } = Astro.props;
-const view = Astro.locals.contrastView ?? post.view;
-const { Content } = await (view.content ??= render(post.entry));
-if (!Astro.locals.contrastView && view.page) return await view.page;
+const { contrastView } = Astro.locals;
+if (!contrastView && post.view.page) return post.view.page;
+const { Content } = await render(post.entry);
 ---
-<Article {...Astro.props} {view}><Content/></Article>
+<Article {...Astro.props} view={contrastView ?? post.view}><Content/></Article>
