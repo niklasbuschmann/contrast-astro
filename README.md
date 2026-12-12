@@ -45,6 +45,8 @@ export default defineConfig({
 
 The site title links to the homepage. `navigation` lists the text links in display order. `external` adds feed, search and color-scheme controls to the header. Contrast creates the archive at `postBase`. You create the About page in step 5.
 
+Set `icon` to a Font Awesome Free brand or solid icon name such as `"github"` or `"rss"`. Contrast embeds menu icons as inline SVG at build time. If an icon is missing, the link displays its title.
+
 ### 3. Register the posts
 
 Create `src/content.config.ts` to register the blog collection.
@@ -114,7 +116,7 @@ The default `postBase` is `"/"`, with the archive on the homepage and posts at `
 
 Use `draft: true` to hide a post. The collection accepts both `pubDate` and `date`. Smaller `weight` values sort first among posts published on the same date.
 
-Contrast registers the homepage, archive, article pages, 404 page, icon sprite, search index, Atom and RSS feeds, and blog sitemap. A matching file in `src/pages/` takes precedence. For example, create `src/pages/index.astro` to customize the homepage or `src/pages/feed.xml.js` to keep an existing Atom feed format.
+Contrast registers the homepage, archive, article pages, 404 page, search index, Atom and RSS feeds, and blog sitemap. A matching file in `src/pages/` takes precedence. For example, create `src/pages/index.astro` to customize the homepage or `src/pages/feed.xml.js` to keep an existing Atom feed format.
 
 Set `style` to `"frame"` (default), `"index"`, or `"minimal"`. For MDX, run `npx astro add mdx`. The [starter configuration](astro.config.mjs) already includes it.
 

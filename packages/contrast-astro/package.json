@@ -35,7 +35,6 @@
     "./posts": "./src/posts.js",
     "./feed": "./src/feed.js",
     "./search": "./src/search.js",
-    "./icons": "./src/icons.js",
     "./collection": "./src/collection.js"
   },
   "peerDependencies": {

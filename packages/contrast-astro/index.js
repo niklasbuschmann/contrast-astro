@@ -15,7 +15,6 @@ function register({ config, injectRoute }, base) {
     "/": "Home.astro", [base.slice(0, -1) || "/"]: "Archive.astro",
     [base + "[...slug]"]: "Post.astro", "/404": "NotFound.astro",
     "/rss.xml": "feed.js", "/feed.xml": "feed.js", "/search.json": "search.js", "/sitemap.xml": "sitemap.js",
-    "/assets/fontawesome/icons.svg": "icons.js",
   };
   for (const [pattern, file] of Object.entries(paths)) {
     if (!owned.has(key(pattern))) injectRoute({ pattern, entrypoint: new URL("./src/" + file, import.meta.url) });
