@@ -215,12 +215,13 @@ main.search {
     border-bottom: 2px solid #57f;
   }
 
-  a { font-size: 1.2em; font-weight: bold; }
+  a { font-size: 1.2em; font-weight: bold; box-shadow: none; }
 
   input {
     width: 100%;
     background: inherit;
     font: inherit;
+    font-size: max(1em, 16px);
     padding: 0 1em;
     border: 0;
     border-radius: 6px;
