@@ -29,7 +29,8 @@ For Astro 7.5 and later 7.x releases, run `npm install contrast-astro`.
 
 - By default the archive is the homepage and posts appear at `/<slug>/`. The starter sets `postBase: "/blog/"` for a separate archive and a homepage with excerpts. Use `<!--more-->` to end an excerpt.
 - Use Astro’s `base` for a deployment subdirectory. Keep it out of menu URLs.
-- Set `style` to `"frame"` (default), `"index"` or `"minimal"`. Use `navigation` for text links and `external` for Font Awesome icons and actions. See the [defaults](https://github.com/niklasbuschmann/contrast-astro/blob/main/src/config.js).
+- Set `style` to `"frame"` (default), `"index"` or `"minimal"`. Use `navigation` for text links and `external` for icons and actions. See the [defaults](https://github.com/niklasbuschmann/contrast-astro/blob/main/src/config.js).
+- Use [Akar icon names](https://icon-sets.iconify.design/akar-icons/) such as `icon: "github-fill"` or `icon: "rss"`. Unknown names display the link title.
 - Set `draft: true` to hide a post. On the same date, lower `weight` values sort first.
 - A matching file in `src/pages/` overrides a theme route, including the homepage, archive, posts, 404 page, `/search.json`, `/rss.xml`, `/feed.xml` and `/sitemap.xml`.
 
@@ -48,4 +49,4 @@ npm run dev
 
 Run `npm ci` in the demo to switch back to the published version.
 
-[Unlicense](https://github.com/niklasbuschmann/contrast-astro/blob/main/UNLICENSE.txt). Font, icon and KaTeX license notices ship with the theme.
+[Unlicense](https://github.com/niklasbuschmann/contrast-astro/blob/main/UNLICENSE.txt). PT Sans, Akar Icons and KaTeX license notices ship with the theme.

@@ -10,7 +10,7 @@ export function siteConfig({ postBase = "/", ...options } = {}) {
     navigation: [{ title: "Archive", url: postBase }, { title: "About", url: "/about/" }],
     external: [
       { title: "Toggle color scheme", action: "toggle" },
-      { title: "GitHub", url: "https://github.com/niklasbuschmann/contrast-astro", icon: "github" },
+      { title: "GitHub", url: "https://github.com/niklasbuschmann/contrast-astro", icon: "github-fill" },
       { title: "Subscribe", url: "/rss.xml", icon: "rss" },
       { title: "Search posts", action: "search" },
     ],
