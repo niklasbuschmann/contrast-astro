@@ -33,14 +33,12 @@ const { title, description = site.description, author = site.author, math } = As
     <h1><a href={route("/")}>{site.title}</a></h1>
     <Menu items={site.navigation}/><Menu items={site.external}/>
   </header>
-  <dialog id="search" data-search-url={route("/search.json")} aria-label="Search posts">
-    <main class="search">
-      <header>
-        <Icon action="search" width="1.3em" height="1.3em" color="#57f"/>
-        <input type="search" placeholder="Search" aria-label="Search posts" autofocus/>
-      </header>
-      <div aria-label="Search results"></div>
-    </main>
+  <dialog id="search" class="search" data-search-url={route("/search.json")} aria-label="Search posts">
+    <header>
+      <Icon action="search" width="1.3em" height="1.3em" color="#57f"/>
+      <input type="search" placeholder="Search" aria-label="Search posts" autofocus/>
+    </header>
+    <main aria-label="Search results"></main>
   </dialog>
   <slot/>
   {site.footer.length > 0 && <footer class="hover"><div>{site.description}</div><Menu items={site.footer}/></footer>}
