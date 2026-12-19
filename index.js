@@ -4,6 +4,8 @@ import { transformerRenderLineNumber } from "@shikijs/transformers";
 import { rewriteLinks, url } from "./src/links.js";
 import { siteConfig } from "./src/config.js";
 
+const name = "contrast-astro";
+
 function register({ injectRoute }, base) {
   const add = (pattern, file) => injectRoute({ pattern, entrypoint: new URL("./src/" + file, import.meta.url) });
   if (base !== "/") add("/", "Home.astro");
@@ -18,7 +20,6 @@ function register({ injectRoute }, base) {
 
 export default function contrast(options) {
   const site = siteConfig(options);
-  const name = "contrast-astro";
   const config = () => ({ define: { __CONTRAST_SITE__: JSON.stringify(site) } });
   const vite = { ssr: { noExternal: [name] }, plugins: [{ name, config }] };
   return { name, hooks: {
@@ -28,10 +29,9 @@ export default function contrast(options) {
     "astro:config:setup"(ctx) {
       register(ctx, site.postBase);
       const { base } = ctx.config;
-      const rehypePlugins = [rehypeKatex];
       if (base !== "/") rehypePlugins.push(() => tree => rewriteLinks(tree, path => url(path, base)));
-      const markdown = { remarkPlugins: [remarkMath], rehypePlugins, shikiConfig: { theme: "github-dark", transformers: [transformerRenderLineNumber()] } };
+      const markdown = { remarkPlugins: [remarkMath], rehypePlugins: [rehypeKatex], shikiConfig: { theme: "github-dark", transformers: [transformerRenderLineNumber()] } };
       ctx.updateConfig({ vite, markdown });
-    },
+    }
   } };
 }
