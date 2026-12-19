@@ -1,6 +1,7 @@
-import xml from "xml-js";
 import { lastModified, postIndex, staticRoutes } from "./posts.js";
 import { route } from "./site.js";
+
+const esc = s => s.replaceAll("&", "&amp;");
 
 export async function GET({ site }) {
   const posts = await postIndex();
@@ -9,7 +10,9 @@ export async function GET({ site }) {
   const urls = new Map(pages.map(r => [link(r.route)]));
   for (const p of posts) urls.set(p.permalink, p.updatedDate ?? p.date);
   if (posts.length) urls.set(link("/"), lastModified(posts));
-  const url = Array.from(urls, ([loc, date]) => date ? { loc, lastmod: date.toISOString() } : { loc });
-  const urlset = { _attributes: { xmlns: "http://www.sitemaps.org/schemas/sitemap/0.9" }, url };
-  return new Response(xml.js2xml({ urlset }, { compact: true }), { headers: { "Content-Type": "application/xml; charset=utf-8" } });
+
+  const items = Array.from(urls, ([loc, d]) => `<url><loc>${esc(loc)}</loc>${d ? `<lastmod>${d.toISOString()}</lastmod>` : ""}</url>`).join("");
+  return new Response(`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://sitemaps.org">${items}</urlset>`, {
+    headers: { "Content-Type": "application/xml; charset=utf-8" },
+  });
 }

@@ -2,8 +2,7 @@ import fs from "node:fs";
 import { unified } from "@astrojs/markdown-remark";
 import remarkMath from "remark-math";
 import rehypeKatex from "rehype-katex";
-import { visit } from "unist-util-visit";
-import { url } from "./src/site.js";
+import { rewriteLinks, url } from "./src/site.js";
 
 const name = "contrast-astro";
 const exts = [".astro", ".js", ".ts", ".md", ".mdx"];
@@ -27,14 +26,6 @@ export function siteConfig({ postBase = "/", ...options } = {}) {
   };
 }
 
-export function rewriteLinks(tree, resolve) {
-  visit(tree, "element", ({ properties }) => {
-    for (const key of ["href", "src", "poster"]) {
-      if (typeof properties[key] === "string") properties[key] = resolve(properties[key]);
-    }
-  });
-}
-
 export default function contrast(options) {
   const site = siteConfig(options);
   return { name, hooks: {
@@ -49,10 +40,8 @@ export default function contrast(options) {
         if (!exists) injectRoute({ pattern, entrypoint: new URL("./src/" + file, import.meta.url) });
       };
       const rehypePlugins = [rehypeKatex];
-      if (site.postBase !== "/") {
-        add("/", "Home.astro");
-        rehypePlugins.push(() => tree => rewriteLinks(tree, path => url(path, site.postBase)));
-      }
+      if (config.base !== "/") rehypePlugins.push(() => tree => rewriteLinks(tree, path => url(path, config.base)));
+      if (site.postBase !== "/") add("/", "Home.astro");
       add(site.postBase.slice(0, -1) || "/", "Archive.astro");
       add(site.postBase + "[...slug]", "Post.astro");
       for (const [pattern, file] of [

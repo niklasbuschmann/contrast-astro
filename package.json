@@ -50,8 +50,7 @@
     "katex": "0.19.1",
     "rehype-katex": "7.0.1",
     "remark-math": "6.0.0",
-    "unist-util-visit": "5.2.0",
-    "xml-js": "1.6.11"
+    "unist-util-visit": "5.2.0"
   },
   "peerDependenciesMeta": {
     "@astrojs/mdx": {
