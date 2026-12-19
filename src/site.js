@@ -15,4 +15,4 @@ export function rewriteLinks(node, resolve) {
   node.children?.forEach(child => rewriteLinks(child, resolve));
 }
 
-export default typeof __CONTRAST_SITE__ !== "undefined" ? __CONTRAST_SITE__ : undefined;
+export default globalThis.contrastSite;

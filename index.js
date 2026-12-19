@@ -26,7 +26,7 @@ export function siteConfig({ postBase = "/", ...options } = {}) {
 }
 
 export default function contrast(options) {
-  const site = siteConfig(options);
+  const site = globalThis.contrastSite = siteConfig(options);
   return { name, hooks: {
     "astro:routes:resolved"({ routes }) {
       site.routes = routes.filter(r => r.pathname).map(r => ({ route: r.pattern, type: r.type, prerender: r.isPrerendered }));
@@ -53,7 +53,7 @@ export default function contrast(options) {
       add("/sitemap.xml", "sitemap.js");
 
       updateConfig({
-        vite: { ssr: { noExternal: [name] }, plugins: [{ name, config: () => ({ define: { __CONTRAST_SITE__: JSON.stringify(site) } }) }] },
+        vite: { ssr: { noExternal: [name] } },
         markdown: { processor: unified({ remarkPlugins: [remarkMath], rehypePlugins }), shikiConfig: { theme: "github-dark" } },
       });
     },
