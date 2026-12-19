@@ -4,10 +4,7 @@
   "description": "Contrast layouts, styles and blog helpers for Astro.",
   "license": "Unlicense",
   "type": "module",
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/niklasbuschmann/contrast-astro.git"
-  },
+  "repository": "github:niklasbuschmann/contrast-astro",
   "keywords": [
     "astro",
     "astro-theme",

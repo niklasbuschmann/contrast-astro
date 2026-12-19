@@ -51,7 +51,12 @@ async function prepare({ view, ...post }) {
   rewriteLinks(tree, path => new URL(url(path), permalink).href);
   const feedHtml = toHtml(tree);
   const end = tree.children.findIndex(n => n.type === "comment" && n.value.trim() === "more");
-  tree.children = end < 0 ? tree.children.filter(n => n.type === "element").slice(0, 1) : tree.children.slice(0, end);
+  if (end < 0) {
+    const first = tree.children.find(n => n.type === "element");
+    tree.children = first ? [first] : [];
+  } else {
+    tree.children = tree.children.slice(0, end);
+  }
   const { origin } = new URL(permalink);
   rewriteLinks(tree, href => href.startsWith(origin + "/") ? href.slice(origin.length) : href);
   return { ...post, html, text, feedHtml, excerpt: toHtml(tree), hasMath: html.includes('class="katex') };

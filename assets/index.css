@@ -214,6 +214,7 @@ dialog[open] {
   }
 
   a { font-size: 1.2em; font-weight: bold; box-shadow: none; }
+  a::after { content: ""; position: absolute; inset: 0; }
 
   input {
     width: 100%;
@@ -227,6 +228,7 @@ dialog[open] {
   }
 
   article {
+    position: relative;
     padding: .8em 2em;
     border-bottom: 1px solid #82879633;
     transition: .2s;

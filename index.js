@@ -4,11 +4,13 @@ import remarkMath from "remark-math";
 import rehypeKatex from "rehype-katex";
 import { rewriteLinks, url } from "./src/site.js";
 
-const name = "contrast-astro";
 const exts = [".astro", ".js", ".ts", ".md", ".mdx"];
+const validSegment = s => s !== "." && s !== ".." && /^[\p{L}\p{N}._~-]+$/u.test(s);
 
 export function siteConfig({ postBase = "/", ...options } = {}) {
-  if (typeof postBase !== "string" || !/^\/(?:(?!\.{1,2}(?:\/|$))[\p{L}\p{N}._~-]+\/?)*$/u.test(postBase)) {
+  const segments = typeof postBase === "string" ? postBase.split("/") : [];
+  if (segments.at(-1) === "") segments.pop();
+  if (segments.shift() !== "" || !segments.every(validSegment)) {
     throw new TypeError('postBase must be an absolute URL path such as "/" or "/blog/".');
   }
   postBase = postBase.replace(/\/?$/, "/");
@@ -27,7 +29,7 @@ export function siteConfig({ postBase = "/", ...options } = {}) {
 
 export default function contrast(options) {
   const site = globalThis.contrastSite = siteConfig(options);
-  return { name, hooks: {
+  return { name: "contrast-astro", hooks: {
     "astro:routes:resolved"({ routes }) {
       site.routes = routes.filter(r => r.pathname).map(r => ({ route: r.pattern, type: r.type, prerender: r.isPrerendered }));
     },
@@ -53,8 +55,7 @@ export default function contrast(options) {
       add("/sitemap.xml", "sitemap.js");
 
       updateConfig({
-        vite: { ssr: { noExternal: [name] } },
-        markdown: { processor: unified({ remarkPlugins: [remarkMath], rehypePlugins }), shikiConfig: { theme: "github-dark" } },
+        markdown: { processor: unified({ remarkPlugins: [remarkMath], rehypePlugins }) },
       });
     },
   } };
