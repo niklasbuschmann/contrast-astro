@@ -175,6 +175,7 @@ dialog[open] {
 .archive {
   h2 { font-size: 1.3em; margin: .2em 0; }
   hr { margin: 1em 0; }
+  span { color: light-dark(#485166, #ced3e1); }
 }
 
 .hover nav:has(svg) :is(a, button):hover {
