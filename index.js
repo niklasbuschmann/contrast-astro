@@ -7,24 +7,21 @@ import { rewriteLinks, url } from "./src/url.js";
 const name = "contrast-astro";
 const exts = [".astro", ".js", ".ts", ".md", ".mdx"];
 
-const defaultConfig = {
-  title: "Contrast", description: "", author: "", lang: "en", postBase: "/",
-  style: "frame", dateFormat: { month: "long", day: "2-digit", year: "numeric" },
-  navigation: [],
-  external: [
-    { title: "Toggle color scheme", action: "toggle" },
-    { title: "Subscribe", url: "/feed.xml", icon: "rss" },
-    { title: "Search posts", action: "search" },
-  ],
-  footer: [],
-};
-
-export default function contrast({ postBase = defaultConfig.postBase, ...options } = {}) {
+export default function contrast({ postBase = "/", ...options } = {}) {
   if (typeof postBase !== "string" || !/^\/(?:(?!\.{1,2}(?:\/|$))[\p{L}\p{N}._~-]+\/?)*$/u.test(postBase)) {
     throw new TypeError('postBase must be an absolute URL path such as "/" or "/blog/".');
   }
   globalThis.site = {
-    ...structuredClone(defaultConfig), ...options, postBase: postBase.replace(/\/?$/, "/"),
+    title: "Contrast", description: "", author: "", lang: "en", postBase: postBase.replace(/\/?$/, "/"),
+    style: "frame", dateFormat: { month: "long", day: "2-digit", year: "numeric" },
+    navigation: [],
+    external: [
+      { title: "Toggle color scheme", action: "toggle" },
+      { title: "Subscribe", url: "/feed.xml", icon: "rss" },
+      { title: "Search posts", action: "search" },
+    ],
+    footer: [],
+    ...options,
   };
 
   return { name, hooks: {

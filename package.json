@@ -21,7 +21,6 @@
     "./collection": "./src/collection.js"
   },
   "peerDependencies": {
-    "@astrojs/mdx": "^8.2.0",
     "astro": "^7.5.0"
   },
   "dependencies": {
@@ -34,8 +33,5 @@
     "katex": "^0.19.1",
     "rehype-katex": "^7.0.1",
     "remark-math": "^6.0.0"
-  },
-  "peerDependenciesMeta": {
-    "@astrojs/mdx": { "optional": true }
   }
 }

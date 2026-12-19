@@ -5,7 +5,6 @@ import { toHtml } from "hast-util-to-html";
 import { toText } from "hast-util-to-text";
 import { rewriteLinks, route, url } from "./url.js";
 
-export const staticRoutes = () => site.routes;
 export const lastModified = entries => entries.reduce((last, { updatedDate, date }) => {
   const modified = updatedDate ?? date;
   return last > modified ? last : modified;
