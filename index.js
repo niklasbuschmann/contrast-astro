@@ -6,7 +6,7 @@ import { siteConfig } from "./src/config.js";
 
 const name = "contrast-astro";
 
-function register({ injectRoute }, base) {
+const register = ({ injectRoute }, base) => {
   const add = (pattern, file) => injectRoute({ pattern, entrypoint: new URL("./src/" + file, import.meta.url) });
   if (base !== "/") add("/", "Home.astro");
   add(base.slice(0, -1) || "/", "Archive.astro");
@@ -16,7 +16,7 @@ function register({ injectRoute }, base) {
   add("/feed.xml", "feed.js");
   add("/search.json", "search.js");
   add("/sitemap.xml", "sitemap.js");
-}
+};
 
 export default function contrast(options) {
   const site = siteConfig(options);
@@ -28,9 +28,9 @@ export default function contrast(options) {
     },
     "astro:config:setup"(ctx) {
       register(ctx, site.postBase);
-      const { base } = ctx.config;
-      if (base !== "/") rehypePlugins.push(() => tree => rewriteLinks(tree, path => url(path, base)));
       const markdown = { remarkPlugins: [remarkMath], rehypePlugins: [rehypeKatex], shikiConfig: { theme: "github-dark", transformers: [transformerRenderLineNumber()] } };
+      if (ctx.config.base !== "/")
+        markdown.rehypePlugins.push(() => tree => rewriteLinks(tree, path => url(path, ctx.config.base)));
       ctx.updateConfig({ vite, markdown });
     }
   } };
