@@ -1,19 +1,11 @@
-import { globSync } from "node:fs";
-import { unified } from "@astrojs/markdown-remark";
 import remarkMath from "remark-math";
 import rehypeKatex from "rehype-katex";
+import { transformerRenderLineNumber } from "@shikijs/transformers";
 import { rewriteLinks, url } from "./src/links.js";
 import { siteConfig } from "./src/config.js";
 
-function register({ config, injectRoute }, base) {
-  const cwd = new URL("pages/", config.srcDir);
-  const files = globSync("**/*.{astro,md,mdx,html,js,ts}", { cwd, exclude: ["**/_*"] });
-  const pages = files.map(f => ("/" + f.replaceAll("\\", "/")).replace(/(?:\/index)?\.[^.]+$/, ""));
-  const key = path => path.replace(/\/$/, "").replace(/\[(\.\.\.)?[^\]]+\]/g, "[$1]");
-  const owned = new Set(pages.concat(Object.keys(config.redirects)).map(key));
-  function add(pattern, file) {
-    if (!owned.has(key(pattern))) injectRoute({ pattern, entrypoint: new URL("./src/" + file, import.meta.url) });
-  }
+function register({ injectRoute }, base) {
+  const add = (pattern, file) => injectRoute({ pattern, entrypoint: new URL("./src/" + file, import.meta.url) });
   if (base !== "/") add("/", "Home.astro");
   add(base.slice(0, -1) || "/", "Archive.astro");
   add(base + "[...slug]", "Post.astro");
@@ -22,10 +14,6 @@ function register({ config, injectRoute }, base) {
   add("/feed.xml", "feed.js");
   add("/search.json", "search.js");
   add("/sitemap.xml", "sitemap.js");
-}
-
-function pre(node) {
-  if (this.options.meta?.__raw?.split(/\s+/).includes("linenos")) node.properties["data-line-numbers"] = "";
 }
 
 export default function contrast(options) {
@@ -42,9 +30,8 @@ export default function contrast(options) {
       const { base } = ctx.config;
       const rehypePlugins = [rehypeKatex];
       if (base !== "/") rehypePlugins.push(() => tree => rewriteLinks(tree, path => url(path, base)));
-      const processor = unified({ remarkPlugins: [remarkMath], rehypePlugins });
-      const shikiConfig = { theme: "github-dark", transformers: [{ pre }] };
-      ctx.updateConfig({ vite, markdown: { processor, shikiConfig } });
+      const markdown = { remarkPlugins: [remarkMath], rehypePlugins, shikiConfig: { theme: "github-dark", transformers: [transformerRenderLineNumber()] } };
+      ctx.updateConfig({ vite, markdown });
     },
   } };
 }
