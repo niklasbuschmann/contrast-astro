@@ -13,13 +13,12 @@ export function siteConfig({ postBase = "/", ...options } = {}) {
   }
   postBase = postBase.replace(/\/?$/, "/");
   return {
-    title: "Contrast", description: "A minimal blog theme for Astro.", author: "", lang: "en", postBase,
+    title: "Contrast", description: "", author: "", lang: "en", postBase,
     style: "frame", dateFormat: { month: "long", day: "2-digit", year: "numeric" },
-    navigation: [{ title: "Archive", url: postBase }, { title: "About", url: "/about/" }],
+    navigation: [],
     external: [
       { title: "Toggle color scheme", action: "toggle" },
-      { title: "GitHub", url: "https://github.com", icon: "github-fill" },
-      { title: "Subscribe", url: "/rss.xml", icon: "rss" },
+      { title: "Subscribe", url: "/feed.xml", icon: "rss" },
       { title: "Search posts", action: "search" },
     ],
     footer: [], ...options,
@@ -37,20 +36,21 @@ export default function contrast(options) {
       const add = (pattern, file) => {
         const base = pattern === "/" ? "index" : pattern.slice(1);
         const exists = exts.some(e => fs.existsSync(new URL(base + e, pages)) || fs.existsSync(new URL(`${base}/index${e}`, pages)));
-        if (!exists) injectRoute({ pattern, entrypoint: new URL("./src/" + file, import.meta.url) });
+        if (!exists)
+          injectRoute({ pattern, entrypoint: new URL("./src/" + file, import.meta.url) });
       };
       const rehypePlugins = [rehypeKatex];
-      if (config.base !== "/") rehypePlugins.push(() => tree => rewriteLinks(tree, path => url(path, config.base)));
-      if (site.postBase !== "/") add("/", "Home.astro");
+      if (config.base !== "/")
+        rehypePlugins.push(() => tree => rewriteLinks(tree, path => url(path, config.base)));
+      if (site.postBase !== "/")
+        add("/", "Home.astro");
       add(site.postBase.slice(0, -1) || "/", "Archive.astro");
       add(site.postBase + "[...slug]", "Post.astro");
-      for (const [pattern, file] of [
-        ["/404", "NotFound.astro"],
-        ["/rss.xml", "feed.js"],
-        ["/feed.xml", "feed.js"],
-        ["/search.json", "search.js"],
-        ["/sitemap.xml", "sitemap.js"],
-      ]) add(pattern, file);
+      add("/404", "NotFound.astro");
+      add("/rss.xml", "feed.js");
+      add("/feed.xml", "feed.js");
+      add("/search.json", "search.js");
+      add("/sitemap.xml", "sitemap.js");
 
       updateConfig({
         vite: { ssr: { noExternal: [name] }, plugins: [{ name, config: () => ({ define: { __CONTRAST_SITE__: JSON.stringify(site) } }) }] },

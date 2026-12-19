@@ -41,12 +41,12 @@ For custom layouts, import `postIndex()` for metadata or `posts()` for rendered 
 To preview local theme changes, clone both repositories side by side and start in `contrast-astro/`.
 
 ```sh
-npm ci
+npm install
 cd ../contrast-astro-demo
 npm install --no-save ../contrast-astro
 npm run dev
 ```
 
-Run `npm ci` in the demo to switch back to the published version.
+Run `npm install` in the demo to switch back to the published version.
 
 [Unlicense](https://github.com/niklasbuschmann/contrast-astro/blob/main/UNLICENSE.txt). PT Sans, Akar Icons and KaTeX license notices ship with the theme.
