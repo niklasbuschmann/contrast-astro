@@ -1,5 +1,5 @@
 import { lastModified, postIndex, staticRoutes } from "./posts.js";
-import { route } from "./site.js";
+import { route } from "./url.js";
 
 const esc = s => s.replaceAll("&", "&amp;");
 

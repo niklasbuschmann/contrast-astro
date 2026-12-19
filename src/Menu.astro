@@ -1,6 +1,6 @@
 ---
 import Icon from "./Icon.astro";
-import site, { route, url } from "./site.js";
+import { route, url } from "./url.js";
 const { items } = Astro.props;
 const link = path => path === site.postBase ? route(path) : url(path);
 ---

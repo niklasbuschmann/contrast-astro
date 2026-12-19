@@ -1,6 +1,6 @@
 import { Feed } from "feed";
 import { lastModified, posts } from "./posts.js";
-import site, { route } from "./site.js";
+import { route } from "./url.js";
 
 export async function blogFeed(origin, type = "atom") {
   const entries = await posts();

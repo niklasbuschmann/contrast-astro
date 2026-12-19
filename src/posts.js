@@ -3,7 +3,7 @@ import { FetchState } from "astro/fetch";
 import { fromHtml } from "hast-util-from-html";
 import { toHtml } from "hast-util-to-html";
 import { toText } from "hast-util-to-text";
-import site, { rewriteLinks, route, url } from "./site.js";
+import { rewriteLinks, route, url } from "./url.js";
 
 export const staticRoutes = () => site.routes;
 export const lastModified = entries => entries.reduce((last, { updatedDate, date }) => {

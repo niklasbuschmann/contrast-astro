@@ -14,5 +14,3 @@ export function rewriteLinks(node, resolve) {
   }
   node.children?.forEach(child => rewriteLinks(child, resolve));
 }
-
-export default globalThis.contrastSite;

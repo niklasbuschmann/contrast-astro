@@ -4,26 +4,10 @@
   "description": "Contrast layouts, styles and blog helpers for Astro.",
   "license": "Unlicense",
   "type": "module",
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/niklasbuschmann/contrast-astro.git"
-  },
-  "keywords": [
-    "astro",
-    "astro-theme",
-    "starter",
-    "blog",
-    "katex"
-  ],
-  "engines": {
-    "node": ">=22.23.4"
-  },
-  "files": [
-    "src",
-    "assets",
-    "index.js",
-    "UNLICENSE.txt"
-  ],
+  "repository": "github:niklasbuschmann/contrast-astro",
+  "keywords": ["astro", "astro-theme", "starter", "blog", "katex"],
+  "engines": { "node": ">=22.23.4" },
+  "files": ["src", "assets", "index.js", "UNLICENSE.txt"],
   "exports": {
     ".": "./index.js",
     "./BlogPost.astro": "./src/Article.astro",
@@ -52,8 +36,6 @@
     "remark-math": "^6.0.0"
   },
   "peerDependenciesMeta": {
-    "@astrojs/mdx": {
-      "optional": true
-    }
+    "@astrojs/mdx": { "optional": true }
   }
 }
