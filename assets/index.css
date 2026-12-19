@@ -1,6 +1,4 @@
 body {
-  --line: 1px solid #82879640;
-  --code: light-dark(#41435d, #34384b);
   font: calc(.8rem + .2vw)/1.6 "PT Sans", system-ui, sans-serif;
   background: light-dark(#fff, #242633);
   color: light-dark(#0f0f15, #fff);
@@ -72,7 +70,7 @@ a {
 }
 
 hr {
-  border: var(--line);
+  border: 1px solid #82879640;
   border-bottom: 0;
   margin: 1.5em 0;
 }
@@ -116,14 +114,14 @@ table {
 
 th, td {
   padding: .5em 1em;
-  border: var(--line);
+  border: 1px solid #82879640;
 }
 
 thead, tr:hover { background: #8287961f; }
 
 pre {
   font-size: .85em;
-  background: var(--code);
+  background: light-dark(#41435d, #34384b)!important;
   color: #fff;
   border-radius: 5px;
   margin: 1.5em 0;
@@ -139,7 +137,7 @@ code:not(pre code) {
   padding: .2em .4em;
 }
 
-header time, nav time { color: light-dark(#666d7c, #a1abba); }
+header time, nav time { color: light-dark(#868d9c, #a1abba); }
 
 dialog[open] {
   width: calc(100% - 1.5em);
@@ -262,8 +260,6 @@ dialog[open] {
   margin: 0 1.5em 0 0;
   padding: 0;
 }
-
-pre.astro-code { background: var(--code) !important; }
 
 pre[data-line-numbers] {
   counter-reset: line;
