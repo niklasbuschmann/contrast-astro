@@ -1,22 +1,11 @@
+import fs from "node:fs";
+import { unified } from "@astrojs/markdown-remark";
 import remarkMath from "remark-math";
 import rehypeKatex from "rehype-katex";
-import { transformerRenderLineNumber } from "@shikijs/transformers";
 import { rewriteLinks, url } from "./src/links.js";
 import { siteConfig } from "./src/config.js";
 
 const name = "contrast-astro";
-
-const register = ({ injectRoute }, base) => {
-  const add = (pattern, file) => injectRoute({ pattern, entrypoint: new URL("./src/" + file, import.meta.url) });
-  if (base !== "/") add("/", "Home.astro");
-  add(base.slice(0, -1) || "/", "Archive.astro");
-  add(base + "[...slug]", "Post.astro");
-  add("/404", "NotFound.astro");
-  add("/rss.xml", "feed.js");
-  add("/feed.xml", "feed.js");
-  add("/search.json", "search.js");
-  add("/sitemap.xml", "sitemap.js");
-};
 
 export default function contrast(options) {
   const site = siteConfig(options);
@@ -27,11 +16,27 @@ export default function contrast(options) {
       site.routes = routes.filter(r => r.pathname).map(r => ({ route: r.pattern, type: r.type, prerender: r.isPrerendered }));
     },
     "astro:config:setup"(ctx) {
-      register(ctx, site.postBase);
-      const markdown = { remarkPlugins: [remarkMath], rehypePlugins: [rehypeKatex], shikiConfig: { theme: "github-dark", transformers: [transformerRenderLineNumber()] } };
-      if (ctx.config.base !== "/")
-        markdown.rehypePlugins.push(() => tree => rewriteLinks(tree, path => url(path, ctx.config.base)));
+      const rehypePlugins = [rehypeKatex];
+      const pagesDir = new URL("./pages/", ctx.config.srcDir);
+      const exts = [".astro", ".js", ".ts", ".md", ".mdx"];
+      const add = (pattern, file) => {
+        const base = pattern === "/" ? "index" : pattern.slice(1);
+        const exists = exts.some(ext => fs.existsSync(new URL(base + ext, pagesDir)) || fs.existsSync(new URL(base + "/index" + ext, pagesDir)));
+        if (!exists) ctx.injectRoute({ pattern, entrypoint: new URL("./src/" + file, import.meta.url) });
+      };
+      if (site.postBase !== "/") {
+        add("/", "Home.astro");
+        rehypePlugins.push(() => tree => rewriteLinks(tree, path => url(path, site.postBase)));
+      }
+      add(site.postBase.slice(0, -1) || "/", "Archive.astro");
+      add(site.postBase + "[...slug]", "Post.astro");
+      add("/404", "NotFound.astro");
+      add("/rss.xml", "feed.js");
+      add("/feed.xml", "feed.js");
+      add("/search.json", "search.js");
+      add("/sitemap.xml", "sitemap.js");
+      const markdown = { processor: unified({ remarkPlugins: [remarkMath], rehypePlugins }), shikiConfig: { theme: "github-dark" } };
       ctx.updateConfig({ vite, markdown });
-    }
+    },
   } };
 }
