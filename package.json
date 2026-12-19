@@ -14,6 +14,7 @@
     "./Page.astro": "./src/Article.astro",
     "./Home.astro": "./src/Home.astro",
     "./Archive.astro": "./src/Archive.astro",
+    "./Base.astro": "./src/Base.astro",
     "./NotFound.astro": "./src/NotFound.astro",
     "./posts": "./src/posts.js",
     "./feed": "./src/feed.js",
