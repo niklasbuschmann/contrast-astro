@@ -58,7 +58,7 @@ article, main {
 p { text-align: justify; hyphens: auto; }
 
 a {
-  color: light-dark(#46f, #38f);
+  color: light-dark(#46f, #5af);
   transition: .2s;
   box-shadow: 0 2px transparent;
   text-decoration: inherit;
@@ -96,8 +96,8 @@ img {
 }
 
 mark {
-  background: light-dark(#ddf, #347);
-  color: light-dark(#02b, #eef);
+  background: light-dark(#ddf, #46f);
+  color: light-dark(#02b, #fff);
   border-radius: 4px;
   font-weight: bold;
 }
