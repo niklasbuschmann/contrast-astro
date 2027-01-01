@@ -4,16 +4,13 @@ body {
   & > * {
     background: light-dark(#fff, #262836);
     padding: clamp(1.5em, 4vw, 1.75em) max(1.5em, 22% - 6rem);
-    box-sizing: border-box;
-    box-shadow:
-      0 -1px light-dark(#8287961a, transparent) inset,
-      0 0 1em light-dark(#8287961a, transparent),
-      0 0 0 1px light-dark(#ededf2, #383d51);
+    box-shadow: 0 0 1em light-dark(#8287961a, transparent), 0 0 0 1px light-dark(#ededf2, #383d51);
   }
 
   @media (min-width: 60em) {
     background-color: light-dark(#f1f2fa, #1d1f2a);
     padding: 1.5em calc(38% - 22rem);
+    box-sizing: border-box;
 
     & > :first-child { border-radius: 6px 6px 0 0; }
     & > :last-child { border-radius: 0 0 6px 6px; }
