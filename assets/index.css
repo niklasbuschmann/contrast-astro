@@ -21,7 +21,9 @@ body > header, body > footer, header.hero, .archive header, .search header {
   align-items: center;
 }
 
-body > header, body > footer, header.hero, .archive header { flex-wrap: wrap; }
+body > header, body > footer, header.hero, .archive header {
+  flex-wrap: wrap;
+}
 
 body > header, body > footer {
   background: light-dark(#2e3042, #262836);
@@ -84,7 +86,6 @@ blockquote {
 blockquote, figure { margin: 1.25em 0; }
 
 img, iframe, table { max-width: 100%; }
-iframe { border: 0; }
 img, .video { height: auto; }
 img[src$=".svg"], .video { width: 100%; }
 iframe { border: 0; }
